@@ -514,24 +514,54 @@
 }
 
 .exam-controls-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+
+@media (min-width: 900px) {
+  .exam-controls-row {
+    display: flex;
+    width: auto;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+}
+
+.btn-compact {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .timer-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 8px 14px;
+  min-height: 40px;
+  padding: 6px 12px;
   border-radius: 10px;
   background: var(--surface-2);
   border: 1px solid var(--hairline-strong);
+  font-family: inherit;
   font-weight: 800;
-  font-size: 15px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.timer-pill.is-running {
+  border-color: rgba(52, 211, 153, 0.45);
   color: var(--accent-light);
+}
+
+.timer-pill.is-paused {
+  color: var(--text-muted);
 }
 
 .choice-option.selected-option {

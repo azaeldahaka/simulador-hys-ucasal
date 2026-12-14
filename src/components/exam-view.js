@@ -31,6 +31,7 @@ let viewingSavedId = null;
 let activePointIdx = 0;
 let examTimer = null;
 let timerText = "90:00";
+let timerRunning = false;
 
 function stopAndResetTimer(minutes) {
   if (examTimer) examTimer.stop();
@@ -42,11 +43,31 @@ function stopAndResetTimer(minutes) {
       if (el) el.textContent = formatted;
     },
     () => {
+      timerRunning = false;
       submitCurrentExam();
     }
   );
+  timerRunning = false;
   timerText = examTimer.formatTime();
-  examTimer.start();
+}
+
+function toggleExamTimer() {
+  if (!examTimer || currentGrading) return;
+  if (examTimer.isRunning) {
+    examTimer.stop();
+    timerRunning = false;
+  } else {
+    examTimer.start();
+    timerRunning = true;
+  }
+  const btn = document.getElementById("btn-toggle-timer");
+  const icon = document.getElementById("exam-timer-icon");
+  if (btn) {
+    btn.classList.toggle("is-running", timerRunning);
+    btn.classList.toggle("is-paused", !timerRunning);
+    btn.title = timerRunning ? "Pausar reloj" : "Iniciar reloj";
+  }
+  if (icon) icon.textContent = timerRunning ? "⏸" : "▶";
 }
 
 function startNewExam() {
@@ -62,6 +83,7 @@ function startNewExam() {
 function submitCurrentExam() {
   if (!currentExam || currentGrading) return;
   if (examTimer) examTimer.stop();
+  timerRunning = false;
   currentGrading = gradeFinalExam(currentExam, currentAnswers);
   currentDateIso = new Date().toISOString();
   viewingSavedId = currentExam.id;
@@ -384,9 +406,20 @@ export function renderExamView(container) {
           <p class="view-lead">7 puntos parametrizados (${currentExam.totalMaxPoints} pts totales, aprobación 60/100). Cada nuevo final genera casos y números distintos.</p>
         </div>
         <div class="exam-controls-row">
-          ${!currentGrading ? `<div class="timer-pill" aria-live="polite">⏱️ <span id="exam-timer-display">${timerText}</span></div>` : ""}
-          <button class="btn btn-secondary" id="btn-new-exam">🔄 Nuevo Modelo</button>
-          ${!currentGrading ? `<button class="btn btn-primary" id="btn-submit-exam">📝 Finalizar Modelo</button>` : ""}
+          ${!currentGrading ? `
+            <button
+              type="button"
+              id="btn-toggle-timer"
+              class="timer-pill ${timerRunning ? "is-running" : "is-paused"}"
+              aria-live="polite"
+              title="${timerRunning ? "Pausar reloj" : "Iniciar reloj"}"
+            >
+              <span id="exam-timer-icon">${timerRunning ? "⏸" : "▶"}</span>
+              <span id="exam-timer-display">${timerText}</span>
+            </button>
+          ` : ""}
+          <button type="button" class="btn btn-secondary btn-compact" id="btn-new-exam">🔄 Nuevo</button>
+          ${!currentGrading ? `<button type="button" class="btn btn-primary btn-compact" id="btn-submit-exam">✓ Finalizar</button>` : ""}
         </div>
       </div>
 
@@ -563,6 +596,9 @@ export function renderExamView(container) {
       renderExamView(container);
     });
   });
+
+  const btnTimer = container.querySelector("#btn-toggle-timer");
+  if (btnTimer) btnTimer.addEventListener("click", toggleExamTimer);
 
   const bindNew = (sel) => {
     const el = container.querySelector(sel);
