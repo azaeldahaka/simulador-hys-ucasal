@@ -1,0 +1,242 @@
+/**
+ * Estilos Principales - Apple HIG & Design Engineering (HyS UCASAL)
+ * Materiales translúcidos, tracking óptico, curvas ease-out y tipografía matemática offline.
+ */
+:root {
+  --bg: #090d16;
+  --bg-gradient:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 65%),
+    radial-gradient(ellipse 60% 35% at 85% 5%, rgba(56, 189, 248, 0.06), transparent 60%),
+    #090d16;
+
+  --surface: #121826;
+  --surface-2: #192234;
+  --surface-3: #232e44;
+
+  --glass: rgba(14, 19, 31, 0.74);
+  --glass-heavy: rgba(12, 17, 28, 0.86);
+  --hairline: rgba(255, 255, 255, 0.09);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --glass-edge: rgba(255, 255, 255, 0.14);
+
+  --text: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  --accent: #10b981;
+  --accent-light: #34d399;
+  --accent-glow: rgba(16, 185, 129, 0.22);
+
+  --indigo: #6366f1;
+  --indigo-light: #a5b4fc;
+
+  --ok: #34d399;
+  --ok-bg: rgba(16, 185, 129, 0.14);
+  --err: #fb7185;
+  --err-bg: rgba(244, 63, 94, 0.14);
+  --warn: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.14);
+
+  --radar-red: #fb7185;
+  --radar-red-bg: rgba(244, 63, 94, 0.13);
+  --radar-yellow: #fbbf24;
+  --radar-yellow-bg: rgba(245, 158, 11, 0.13);
+  --radar-white: #cbd5e1;
+  --radar-white-bg: rgba(148, 163, 184, 0.12);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 22px;
+
+  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font: 100%/1.5 var(--font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  width: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  width: 100%;
+  background: var(--bg-gradient);
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+button,
+[role="button"],
+.chip,
+.choice-option,
+.nav-item,
+.desktop-tab-btn,
+.scope-pill,
+.icon-btn {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: 16px; /* Previene auto-zoom en iOS */
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.24);
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   TIPOGRAFÍA MATEMÁTICA (Fórmulas limpias 100% Offline)
+   ========================================================================== */
+.math-block {
+  display: block;
+  background: rgba(9, 13, 22, 0.72);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin: 10px 0;
+  font-family: var(--font-math);
+  font-size: 16px;
+  line-height: 1.5;
+  color: #f8fafc;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.math-inline {
+  font-family: var(--font-math);
+  font-size: 1.04em;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.mvar {
+  font-style: italic;
+}
+
+.mfrac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.15;
+}
+
+.mnum {
+  display: block;
+  padding: 0 5px 2px;
+  border-bottom: 1.5px solid currentColor;
+  text-align: center;
+}
+
+.mden {
+  display: block;
+  padding: 2px 5px 0;
+  text-align: center;
+}
+
+.math-block sub,
+.math-block sup,
+.math-inline sub,
+.math-inline sup {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.math-block sup,
+.math-inline sup {
+  top: -0.45em;
+}
+
+.math-block sub,
+.math-inline sub {
+  bottom: -0.25em;
+}
+
+.mceil {
+  font-family: var(--font-math);
+  letter-spacing: 0.5px;
+}
+
+/* ==========================================================================
+   ACCESIBILIDAD (Apple Reduced Motion / Transparency / Contrast)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: #121826;
+    --glass-heavy: #121826;
+  }
+  .app-header,
+  .bottom-nav,
+  .modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --hairline: rgba(255, 255, 255, 0.28);
+    --hairline-strong: rgba(255, 255, 255, 0.42);
+    --text-muted: #cbd5e1;
+  }
+}
