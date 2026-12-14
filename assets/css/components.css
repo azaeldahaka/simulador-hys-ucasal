@@ -270,12 +270,13 @@
 }
 
 .quiz-card {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 28px -12px rgba(0, 0, 0, 0.55);
-  border-radius: var(--radius);
-  padding: 18px;
-  margin-bottom: 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hairline);
+  box-shadow: none;
+  border-radius: 0;
+  padding: 16px 2px 22px;
+  margin-bottom: 12px;
 }
 
 @media (min-width: 768px) {
@@ -283,51 +284,51 @@
     padding: 24px;
   }
   .quiz-card {
-    padding: 24px;
+    background: rgba(18, 24, 38, 0.62);
+    border: none;
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    margin-bottom: 18px;
   }
 }
 
-/* Badges & Radar */
+/* Badges & Radar (sin bordes duros compitiendo por atención) */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   font-size: 11px;
   font-weight: 700;
-  padding: 4px 9px;
-  border-radius: 7px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: none;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .badge-unit {
-  background: rgba(99, 102, 241, 0.14);
+  background: rgba(99, 102, 241, 0.12);
   color: var(--indigo-light);
-  border: 1px solid rgba(165, 180, 252, 0.25);
 }
 
 .badge-norma {
-  background: rgba(16, 185, 129, 0.12);
+  background: rgba(16, 185, 129, 0.11);
   color: var(--accent-light);
-  border: 1px solid rgba(52, 211, 153, 0.26);
 }
 
 .badge-red {
-  background: var(--radar-red-bg);
+  background: rgba(244, 63, 94, 0.12);
   color: #fda4af;
-  border: 1px solid rgba(251, 113, 133, 0.32);
 }
 
 .badge-yellow {
-  background: var(--radar-yellow-bg);
+  background: rgba(245, 158, 11, 0.12);
   color: #fde68a;
-  border: 1px solid rgba(251, 191, 36, 0.32);
 }
 
 .badge-white {
-  background: var(--radar-white-bg);
+  background: rgba(148, 163, 184, 0.12);
   color: var(--radar-white);
-  border: 1px solid rgba(203, 213, 225, 0.24);
 }
 
 /* Chips */
@@ -478,14 +479,14 @@
   margin-top: 6px;
 }
 
-/* Tables */
+/* Tables (solo divisores horizontales finos, sin recuadro cerrado) */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  margin-top: 10px;
-  background: rgba(9, 13, 22, 0.45);
+  border: none;
+  border-top: 1px solid var(--hairline);
+  margin-top: 12px;
+  background: transparent;
 }
 
 .data-table {
@@ -565,16 +566,16 @@
   line-height: 1.2;
 }
 
-/* Radar Cazabobos Callout */
+/* Radar Cazabobos Callout (editorial, sin recuadro de 4 bordes) */
 .trap-box {
-  background: var(--warn-bg);
-  border: 1px solid rgba(251, 191, 36, 0.25);
-  border-left: 3px solid var(--warn);
-  border-radius: 10px;
-  padding: 11px 13px;
-  margin-top: 8px;
+  background: rgba(245, 158, 11, 0.06);
+  border: none;
+  border-left: 2px solid var(--warn);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  margin-top: 10px;
   font-size: 13px;
-  line-height: 1.48;
+  line-height: 1.5;
   color: #fef3c7;
 }
 

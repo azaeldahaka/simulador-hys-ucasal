@@ -4,11 +4,11 @@
 import { appState } from "../core/state.js";
 
 const TABS = [
-  { id: "exam", icon: "📝", label: "Simulacro", kbd: "1" },
-  { id: "tf", icon: "⚡", label: "V/F Capcioso", kbd: "2" },
-  { id: "definitions", icon: "⚖️", label: "Definiciones", kbd: "3" },
-  { id: "drills", icon: "🧮", label: "Cuadros", kbd: "4" },
-  { id: "radar", icon: "📡", label: "Radar", kbd: "5" }
+  { id: "exam", icon: "📝", label: "Simulacro", shortLabel: "Simulacro", kbd: "1" },
+  { id: "tf", icon: "⚡", label: "V/F Capcioso", shortLabel: "V / F", kbd: "2" },
+  { id: "definitions", icon: "⚖️", label: "Definiciones", shortLabel: "Definiciones", kbd: "3" },
+  { id: "drills", icon: "🧮", label: "Cuadros", shortLabel: "Cuadros", kbd: "4" },
+  { id: "radar", icon: "📖", label: "Apuntes", shortLabel: "Apuntes", kbd: "5" }
 ];
 
 export function renderNavbar(container) {
@@ -60,7 +60,7 @@ export function renderNavbar(container) {
       ${TABS.map((t) => `
         <button class="nav-item ${appState.currentMode === t.id ? "active" : ""}" data-mode="${t.id}">
           <span class="nav-icon">${t.icon}</span>
-          <span class="nav-label">${t.label}</span>
+          <span class="nav-label">${t.shortLabel}</span>
         </button>
       `).join("")}
     </nav>
