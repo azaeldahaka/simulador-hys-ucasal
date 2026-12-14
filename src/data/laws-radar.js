@@ -166,9 +166,9 @@ export const LAWS_CATALOG = [
     unidad: "U3",
     radar: "red",
     titulo: "Protocolo de Iluminación y Luces de Emergencia",
-    resumen: "Calcula índice del local x, número mínimo de puntos N_min y verifica 3 condiciones: suficiencia (N_medido >= N_min), nivel medio (E_media >= E_req) y uniformidad (E_min >= E_media / 2). Emergencia (Art. 76): mínimo 30 lux medidos a 0,80 m del suelo.",
-    formulaHtml: mathBlock(`${sym("x")} = ${frac(`${sym("L")} &times; ${sym("A")}`, `${sym("h", "lum")} &times; (${sym("L")} + ${sym("A")})`)} &nbsp;&nbsp;|&nbsp;&nbsp; ${sym("N", "min")} = (round(${sym("x")}) + 2)<sup>2</sup> &nbsp;&nbsp;|&nbsp;&nbsp; ${sym("E", "min")} &ge; ${frac(sym("E", "media"), "2")}`),
-    trampa: "Si dan altura total del techo y no del plano de trabajo, restar 0,80 m (h_lum = h_techo − 0,80 m). En uniformidad se compara E_min contra E_media / 2, NO contra E_req / 2.",
+    resumen: `Calcula índice del local ${mathInline(sym("x"))}, número mínimo de puntos ${mathInline(sym("N", "mín"))} y verifica 3 condiciones: suficiencia (${mathInline(`${sym("N", "med")} &ge; ${sym("N", "mín")}`)}), nivel medio (${mathInline(`${sym("E", "media")} &ge; ${sym("E", "req")}`)}) y uniformidad (${mathInline(`${sym("E", "mín")} &ge; ${frac(sym("E", "media"), "2")}`)}). Emergencia (Art. 76): mínimo 30 lux medidos a 0,80 m del suelo.`,
+    formulaHtml: mathBlock(`${sym("x")} = ${frac(`${sym("L")} &times; ${sym("A")}`, `${sym("h", "lum")} &times; (${sym("L")} + ${sym("A")})`)} &nbsp;&nbsp;|&nbsp;&nbsp; ${sym("N", "mín")} = (round(${sym("x")}) + 2)<sup>2</sup> &nbsp;&nbsp;|&nbsp;&nbsp; ${sym("E", "mín")} &ge; ${frac(sym("E", "media"), "2")}`),
+    trampa: `Si dan altura total del techo y no del plano de trabajo, restar 0,80 m (${mathInline(`${sym("h", "lum")} = ${sym("h", "techo")} &minus; 0,80 m`)}). En uniformidad se compara ${mathInline(sym("E", "mín"))} contra ${mathInline(frac(sym("E", "media"), "2"))}, NO contra ${mathInline(frac(sym("E", "req"), "2"))}.`,
     examenes: "Modelo 2026 (Punto 3)"
   },
   {
@@ -214,7 +214,7 @@ export const LAWS_CATALOG = [
     unidad: "U5",
     radar: "red",
     titulo: "Protocolo de Ruido, Límites y Atenuación de Protectores",
-    resumen: "Límite 85 dBA para jornada de 8 horas. Cada +3 dBA se reduce a la mitad el tiempo máximo (88→4 h, 91→2 h, 94→1 h). Dosis D = ∑(C_i / T_i) ≤ 1. Protección asumida de protector = Atenuación Media − Desviación Estándar. Art. 87 prioriza controles de ingeniería sobre EPP.",
+    resumen: `Límite 85 dBA para jornada de 8 horas. Cada +3 dBA se reduce a la mitad el tiempo máximo (88→4 h, 91→2 h, 94→1 h). Dosis ${mathInline(`${sym("D")} = &sum; ${frac(sym("C", "i"), sym("T", "i"))} &le; 1`)}. Protección asumida de protector = Atenuación Media − Desviación Estándar. Art. 87 prioriza controles de ingeniería sobre EPP.`,
     formulaHtml: mathBlock(
       `NSCE = 10 &middot; log<sub>10</sub>(${frac("1", sym("T"))} &sum; ${sym("t", "i")} &middot; 10<sup>0,1&middot;${sym("N", "i")}</sup>) &nbsp;&nbsp;|&nbsp;&nbsp; ${sym("L", "total")} = 10 &middot; log<sub>10</sub>(&sum; 10<sup>${frac(sym("L", "i"), "10")}</sup>)`
     ),
@@ -228,11 +228,11 @@ export const LAWS_CATALOG = [
     unidad: "U5",
     radar: "red",
     titulo: "Índice TGBH, Tensión Térmica y Vibraciones",
-    resumen: "Mide estrés térmico con T_BH (bulbo húmedo), T_G (globo/calor radiante) y T_BS (bulbo seco), más adición por ropa (+0 verano, +3,5°C buzo tela, +5°C doble tela) y calor metabólico M = M_B + M_I + M_II. Alerta fisiológica: sudoración profusa durante horas, pulso > (180 − edad), T_int > 38/38,5°C. Vibraciones: VMB (Raynaud, 10 min pausa/h) y VCE (resonancia 4–8 Hz eje Z).",
+    resumen: `Mide estrés térmico con ${mathInline(sym("T", "BH"))} (bulbo húmedo), ${mathInline(sym("T", "G"))} (globo/calor radiante) y ${mathInline(sym("T", "BS"))} (bulbo seco), más adición por ropa (+0 verano, +3,5°C buzo tela, +5°C doble tela) y calor metabólico ${mathInline(`${sym("M")} = ${sym("M", "B")} + ${sym("M", "I")} + ${sym("M", "II")}`)}. Alerta fisiológica: sudoración profusa durante horas, pulso &gt; (180 − edad), ${mathInline(sym("T", "int"))} &gt; 38 / 38,5°C. Vibraciones: VMB (Raynaud, 10 min pausa/h) y VCE (resonancia 4–8 Hz eje Z).`,
     formulaHtml: mathBlock(
       `Con sol: TGBH = 0,7${sym("T", "BH")} + 0,2${sym("T", "G")} + 0,1${sym("T", "BS")} &nbsp;|&nbsp; Sin sol: TGBH = 0,7${sym("T", "BH")} + 0,3${sym("T", "G")}`
     ),
-    trampa: "En interiores o sin carga solar se usa 0,7 T_BH + 0,3 T_G (NO lleva T_BS). Recordar sumar la corrección de ropa antes de comparar en Tabla 2.",
+    trampa: `En interiores o sin carga solar se usa ${mathInline(`0,7${sym("T", "BH")} + 0,3${sym("T", "G")}`)} (NO lleva ${mathInline(sym("T", "BS"))}). Recordar sumar la corrección de ropa antes de comparar en Tabla 2.`,
     examenes: "2do Parcial 2024"
   },
   {
@@ -242,7 +242,7 @@ export const LAWS_CATALOG = [
     unidad: "U6",
     radar: "yellow",
     titulo: "Cubaje Mínimo, Presión Positiva/Negativa y Protocolo Ergonómico",
-    resumen: "Art. 65: priorizar ventilación natural. Art. 66: volumen V = N_p × Cubaje(tabla) y superficie S = V / h. Presión positiva (P_int > P_ext) protege el interior (salas limpias/tableros); negativa protege el exterior (cabinas pintura/tóxicos). Res. 886/15 evalúa 9 factores ergonómicos y NAM (1–10) + fuerza pico en miembros superiores.",
+    resumen: `Art. 65: priorizar ventilación natural. Art. 66: volumen ${mathInline(`${sym("V")} = ${sym("N", "p")} &times; Cubaje`)} y superficie ${mathInline(`${sym("S")} = ${frac(sym("V"), sym("h"))}`)}. Presión positiva (${mathInline(`${sym("P", "int")} &gt; ${sym("P", "ext")}`)}) protege el interior (salas limpias/tableros); negativa protege el exterior (cabinas pintura/tóxicos). Res. 886/15 evalúa 9 factores ergonómicos y NAM (1–10) + fuerza pico en miembros superiores.`,
     formulaHtml: mathBlock(`${sym("V")} = ${sym("N", "personas")} &times; Cubaje &nbsp;&nbsp;|&nbsp;&nbsp; ${sym("S")} = ${frac(sym("V"), sym("h"))}`),
     trampa: "No confundir presión positiva (evita que entre aire sucio) con negativa (evita que salga aire contaminado).",
     examenes: "Final 2020 (Ventilación)"
@@ -288,7 +288,7 @@ export const FORMULA_CARDS = [
       `<br/>` +
       `${sym("E", "media")} = ${frac(`&sum; ${sym("E", "i")}`, sym("N", "medido"))} &ge; ${sym("E", "req")} &nbsp;&nbsp;|&nbsp;&nbsp; ${sym("E", "min")} &ge; ${frac(sym("E", "media"), "2")}`
     ),
-    nota: "Si dan altura total de techo: h_lum = h_techo − 0,80 m. Siempre verificar: (1) Suficiencia N_med ≥ N_min, (2) E_media ≥ E_req, (3) Uniformidad E_min ≥ E_media / 2."
+    nota: `Si dan altura total de techo: ${mathInline(`${sym("h", "lum")} = ${sym("h", "techo")} &minus; 0,80 m`)}. Siempre verificar: (1) Suficiencia ${mathInline(`${sym("N", "med")} &ge; ${sym("N", "mín")}`)}, (2) ${mathInline(`${sym("E", "media")} &ge; ${sym("E", "req")}`)}, (3) Uniformidad ${mathInline(`${sym("E", "mín")} &ge; ${frac(sym("E", "media"), "2")}`)}.`
   },
   {
     id: "f-ruido",
@@ -299,7 +299,7 @@ export const FORMULA_CARDS = [
       `<br/>` +
       `${sym("D")} = ${frac(sym("C", "1"), sym("T", "1"))} + ${frac(sym("C", "2"), sym("T", "2"))} + &hellip; &le; 1 &nbsp;&nbsp;|&nbsp;&nbsp; ${sym("I")} = 10<sup>${frac(sym("L", "I"), "10")}</sup> &middot; 10<sup>&minus;12</sup> &nbsp;&nbsp;|&nbsp;&nbsp; ${sym("P")} = ${sym("I")} &middot; 4&pi;${sym("r")}<sup>2</sup>`
     ),
-    nota: "Protector auditivo: Protección Asumida = Media − Desv. Estándar. Valores T_i límite: 85 dBA→8 h, 88→4 h, 91→2 h, 94→1 h, 82→16 h, 80→24 h."
+    nota: `Protector auditivo: Protección Asumida = Media − Desv. Estándar. Valores ${mathInline(sym("T", "i"))} límite: 85 dBA→8 h, 88→4 h, 91→2 h, 94→1 h, 82→16 h, 80→24 h.`
   },
   {
     id: "f-incendio",

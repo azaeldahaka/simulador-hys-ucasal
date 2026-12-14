@@ -2,7 +2,7 @@
  * Banco de Verdadero / Falso Capcioso (Nivel Final UCASAL — Unidades I a VII).
  * Incluye trampas literales de finales 2020, 2024, 2025 y Modelo 2026 con Radar Cazabobos.
  */
-import { frac, sym, mathInline } from "../core/math.js";
+import { frac, sym, ceilBox, mathInline } from "../core/math.js";
 
 export const TF_QUESTIONS = [
   // ================= UNIDAD I — MARCO LEGAL, ART, AMBIENTAL =================
@@ -170,7 +170,7 @@ export const TF_QUESTIONS = [
     norma: "Tableros 3F + N",
     statementHtml: `Para que un tablero trifásico 3F + N esté correctamente dimensionado, el amperaje nominal del Interruptor Diferencial debe cumplir ${mathInline(`${sym("I", "n, ID")} &le; ${sym("I", "n, TG")}`)} y su sensibilidad debe ser de 300 mA.`,
     answer: false,
-    radarTrap: "FALSO (doble trampa). El diferencial debe soportar IGUAL O MAYOR amperaje que la Térmica General (" + "I_n,ID >= I_n,TG) y su sensibilidad para proteger personas debe ser <= 30 mA (300 mA es mortal/solo contra incendio)."
+    radarTrap: `FALSO (doble trampa). El diferencial debe soportar IGUAL O MAYOR amperaje que la Térmica General (${mathInline(`${sym("I", "n, ID")} &ge; ${sym("I", "n, TG")}`)}) y su sensibilidad para proteger personas debe ser &le; 30 mA (300 mA es mortal/solo contra incendio).`
   },
   {
     id: "tf-u3-3",
@@ -215,7 +215,7 @@ export const TF_QUESTIONS = [
     norma: "Res. SRT 84/12 — Uniformidad",
     statementHtml: `Para verificar la uniformidad luminosa en la Res. SRT 84/12 debe cumplirse que el valor mínimo medido sea mayor o igual que la mitad de la iluminancia exigida legalmente (${mathInline(`${sym("E", "mín")} &ge; ${frac(sym("E", "req"), "2")}`)}).`,
     answer: false,
-    radarTrap: "FALSO (Trampa fina). La uniformidad compara E_mín contra la mitad de la ILUMINANCIA MEDIA MEDIDA (" + "E_mín >= E_media / 2), NO contra E_req / 2."
+    radarTrap: `FALSO (Trampa fina). La uniformidad compara ${mathInline(sym("E", "mín"))} contra la mitad de la ILUMINANCIA MEDIA MEDIDA (${mathInline(`${sym("E", "mín")} &ge; ${frac(sym("E", "media"), "2")}`)}), NO contra ${mathInline(frac(sym("E", "req"), "2"))}.`
   },
   {
     id: "tf-u3-8",
@@ -224,7 +224,7 @@ export const TF_QUESTIONS = [
     norma: "Res. SRT 84/12 — Altura útil",
     statementHtml: `Si el enunciado informa únicamente la altura total del techo (${mathInline(`${sym("h", "techo")} = 3,20 m`)}) y no aclara la altura sobre el plano de trabajo, debe usarse directamente 3,20 m para calcular el índice ${mathInline(sym("x"))}.`,
     answer: false,
-    radarTrap: "FALSO (Ejercicio trampa D5). Debe restarse la altura estándar del plano de trabajo (0,80 m): h_lum = h_techo − 0,80 m = 2,40 m."
+    radarTrap: `FALSO (Ejercicio trampa D5). Debe restarse la altura estándar del plano de trabajo (0,80 m): ${mathInline(`${sym("h", "lum")} = ${sym("h", "techo")} &minus; 0,80 m = 2,40 m`)}.`
   },
   {
     id: "tf-u3-9",
@@ -289,7 +289,7 @@ export const TF_QUESTIONS = [
     norma: "Dec. 351/79 Anexo VII — Dotación e Hidrantes",
     statementHtml: "Un sector comercial (Riesgo 3) de 1.150 m² en planta baja requiere un mínimo de 6 matafuegos y exige obligatoriamente Red de Hidrantes por Condición E4 (> 1.000 m²).",
     answer: true,
-    radarTrap: "VERDADERO. ⌈1150 / 200⌉ = 6 matafuegos, y Comercio R3 > 1.000 m² en PB (o Ind/Dep R3 > 600 m² en E3) exige Red de Hidrantes."
+    radarTrap: `VERDADERO. ${mathInline(`${ceilBox(frac("1150", "200"))} = 6`)} matafuegos, y Comercio R3 &gt; 1.000 m² en PB (o Ind/Dep R3 &gt; 600 m² en E3) exige Red de Hidrantes.`
   },
   {
     id: "tf-u4-6",
@@ -298,7 +298,7 @@ export const TF_QUESTIONS = [
     norma: "Evacuación — Unidades de Ancho de Salida",
     statementHtml: `El cálculo de unidades de ancho de salida es ${mathInline(`${sym("n")} = ${frac(sym("N"), "100")}`)}, siendo 1 u.a.s. (0,55 m) el mínimo legal permitido en todo edificio nuevo.`,
     answer: false,
-    radarTrap: "FALSO. En todo edificio nuevo el mínimo legal obligatorio es de 2 u.a.s. (equivalentes a 1,10 m), aunque el cálculo n = N/100 dé menor a 2."
+    radarTrap: `FALSO. En todo edificio nuevo el mínimo legal obligatorio es de 2 u.a.s. (equivalentes a 1,10 m), aunque el cálculo ${mathInline(`${sym("n")} = ${frac(sym("N"), "100")}`)} dé menor a 2.`
   },
 
   // ================= UNIDAD V — RUIDO, VIBRACIONES, CARGA TÉRMICA =================
@@ -327,7 +327,7 @@ export const TF_QUESTIONS = [
     norma: "Res. 295/03 Anexo III — TGBH",
     statementHtml: `Para calcular el índice TGBH en un ambiente interior sin carga solar se utiliza la fórmula ${mathInline(`TGBH = 0,7${sym("T", "BH")} + 0,2${sym("T", "G")} + 0,1${sym("T", "BS")}`)}.`,
     answer: false,
-    radarTrap: "FALSO. Esa es la fórmula de EXTERIORES CON SOL. En interiores o sin carga solar se usa TGBH = 0,7 T_BH + 0,3 T_G (no interviene T_BS)."
+    radarTrap: `FALSO. Esa es la fórmula de EXTERIORES CON SOL. En interiores o sin carga solar se usa ${mathInline(`TGBH = 0,7${sym("T", "BH")} + 0,3${sym("T", "G")}`)} (no interviene ${mathInline(sym("T", "BS"))}).`
   },
   {
     id: "tf-u5-4",
@@ -336,7 +336,7 @@ export const TF_QUESTIONS = [
     norma: "Res. 295/03 Anexo III — Tensión Térmica",
     statementHtml: "La sudoración profusa sostenida durante horas y una frecuencia cardíaca que supera (180 − edad) latidos/min son indicadores fisiológicos de tensión térmica que obligan a suspender la exposición.",
     answer: true,
-    radarTrap: "VERDADERO (Pregunta exacta de 2do Parcial 2024). También obligan a parar T_int > 38,5 °C (aclimatado) o > 38 °C (no aclimatado)."
+    radarTrap: `VERDADERO (Pregunta exacta de 2do Parcial 2024). También obligan a parar ${mathInline(`${sym("T", "int")} &gt; 38,5 &deg;C`)} (aclimatado) o &gt; 38 &deg;C (no aclimatado).`
   },
   {
     id: "tf-u5-5",
@@ -354,9 +354,9 @@ export const TF_QUESTIONS = [
     unidad: "U6",
     radar: "yellow",
     norma: "Dec. 351/79 Cap. XI — Presurización",
-    statementHtml: "Una cabina de pintura con solventes tóxicos debe mantenerse con Presión Positiva (P_int > P_ext) para impedir que los vapores contaminantes escapen al taller contiguo.",
+    statementHtml: `Una cabina de pintura con solventes tóxicos debe mantenerse con Presión Positiva (${mathInline(`${sym("P", "int")} &gt; ${sym("P", "ext")}`)}) para impedir que los vapores contaminantes escapen al taller contiguo.`,
     answer: false,
-    radarTrap: "FALSO. Para confinar contaminantes adentro y proteger el exterior se usa PRESIÓN NEGATIVA (P_int < P_ext con extracción filtrada). La presión positiva protege el interior (ej. quirófanos o salas limpias)."
+    radarTrap: `FALSO. Para confinar contaminantes adentro y proteger el exterior se usa PRESIÓN NEGATIVA (${mathInline(`${sym("P", "int")} &lt; ${sym("P", "ext")}`)} con extracción filtrada). La presión positiva protege el interior (ej. quirófanos o salas limpias).`
   },
   {
     id: "tf-u6-2",

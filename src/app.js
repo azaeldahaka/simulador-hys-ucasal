@@ -2,6 +2,7 @@
  * Orquestador principal de vistas, modal de estadísticas/ajustes y atajos de teclado.
  */
 import { appState } from "./core/state.js";
+import { scrollPageTop } from "./core/dom.js";
 import { renderNavbar } from "./components/navbar.js";
 import { renderExamView } from "./components/exam-view.js";
 import { renderTfView, handleTfShortcut } from "./components/tf-view.js";
@@ -142,6 +143,7 @@ export function initApp() {
     if (event === "mode-change" || event === "settings-change") {
       renderNavbar(navContainer);
       renderActiveView();
+      if (event === "mode-change") scrollPageTop();
     }
   });
 

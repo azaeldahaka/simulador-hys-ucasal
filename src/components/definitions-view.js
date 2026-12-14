@@ -2,6 +2,7 @@
  * Vista: Selección de Definición Correcta Anti-Obvia + Leyes y Artículos.
  */
 import { appState } from "../core/state.js";
+import { scrollPageTop } from "../core/dom.js";
 import { DEFINITION_QUESTIONS } from "../data/questions-definitions.js";
 import {
   shuffleArray,
@@ -134,6 +135,7 @@ export function renderDefinitionsView(container) {
         currentIdx -= 1;
         selectedOptIdx = null;
         renderDefinitionsView(container);
+        scrollPageTop();
       }
     });
   }
@@ -145,6 +147,7 @@ export function renderDefinitionsView(container) {
         currentIdx += 1;
         selectedOptIdx = null;
         renderDefinitionsView(container);
+        scrollPageTop();
       }
     });
   }
@@ -162,9 +165,11 @@ export function handleDefShortcut(key, container) {
     currentIdx += 1;
     selectedOptIdx = null;
     renderDefinitionsView(container);
+    scrollPageTop();
   } else if (key === "ArrowLeft" && currentIdx > 0) {
     currentIdx -= 1;
     selectedOptIdx = null;
     renderDefinitionsView(container);
+    scrollPageTop();
   }
 }

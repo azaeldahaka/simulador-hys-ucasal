@@ -2,6 +2,7 @@
  * Vista: Verdadero / Falso Capcioso Nivel Final con Radar Cazabobos.
  */
 import { appState } from "../core/state.js";
+import { scrollPageTop } from "../core/dom.js";
 import { TF_QUESTIONS } from "../data/questions-tf.js";
 import { shuffleArray, renderCardMetaBadges, renderFilterHeader } from "./quiz-renderer.js";
 
@@ -127,6 +128,7 @@ export function renderTfView(container) {
         currentIdx -= 1;
         selectedAnswer = null;
         renderTfView(container);
+        scrollPageTop();
       }
     });
   }
@@ -138,6 +140,7 @@ export function renderTfView(container) {
         currentIdx += 1;
         selectedAnswer = null;
         renderTfView(container);
+        scrollPageTop();
       }
     });
   }
@@ -159,9 +162,11 @@ export function handleTfShortcut(key, container) {
     currentIdx += 1;
     selectedAnswer = null;
     renderTfView(container);
+    scrollPageTop();
   } else if (key === "ArrowLeft" && currentIdx > 0) {
     currentIdx -= 1;
     selectedAnswer = null;
     renderTfView(container);
+    scrollPageTop();
   }
 }

@@ -2,7 +2,7 @@
  * Motor Paramétrico de Ejercicios Prácticos — HyS UCASAL (Unidades I a VI).
  * Cada generador devuelve un objeto uniforme consumible tanto por DrillsView como por ExamView.
  */
-import { frac, sym, ceilBox, mathBlock } from "../core/math.js";
+import { frac, sym, ceilBox, mathBlock, mathInline } from "../core/math.js";
 
 function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -336,19 +336,19 @@ export function genIluminacion() {
       <code style="display:inline-block;margin-top:4px;padding:6px 8px;background:#0f172a;border-radius:6px;font-size:12.5px">[${points.join(", ")}]</code></p>
     `,
     fields: [
-      { key: "hLum", label: "Altura útil h_lum", unit: "m", expected: hLum, absTolerance: 0.05 },
-      { key: "x", label: "Índice del local (x)", unit: "", expected: x, absTolerance: 0.05 },
-      { key: "nMin", label: "Puntos mínimos (N_mín)", unit: "ptos", expected: nMin, integerOnly: true },
-      { key: "nMed", label: "Puntos medidos (N_med)", unit: "ptos", expected: nMed, integerOnly: true },
-      { key: "eMedia", label: "Iluminancia media (E_med)", unit: "lx", expected: eMedia, absTolerance: 0.6 },
-      { key: "eMin", label: "Mínimo medido (E_mín)", unit: "lx", expected: eMin, integerOnly: true },
-      { key: "eMitad", label: "Umbral uniformidad (E_med / 2)", unit: "lx", expected: eMitad, absTolerance: 0.4 }
+      { key: "hLum", label: `Altura útil (${mathInline(sym("h", "lum"))})`, unit: "m", expected: hLum, absTolerance: 0.05 },
+      { key: "x", label: `Índice del local (${mathInline(sym("x"))})`, unit: "", expected: x, absTolerance: 0.05 },
+      { key: "nMin", label: `Puntos mínimos (${mathInline(sym("N", "mín"))})`, unit: "ptos", expected: nMin, integerOnly: true },
+      { key: "nMed", label: `Puntos medidos (${mathInline(sym("N", "med"))})`, unit: "ptos", expected: nMed, integerOnly: true },
+      { key: "eMedia", label: `Iluminancia media (${mathInline(sym("E", "med"))})`, unit: "lx", expected: eMedia, absTolerance: 0.6 },
+      { key: "eMin", label: `Mínimo medido (${mathInline(sym("E", "mín"))})`, unit: "lx", expected: eMin, integerOnly: true },
+      { key: "eMitad", label: `Umbral uniformidad (${mathInline(frac(sym("E", "med"), "2"))})`, unit: "lx", expected: eMitad, absTolerance: 0.4 }
     ],
     checklistPrompt: "Diagnóstico y soluciones técnicas de readecuación según los 3 controles:",
     checklistOptions: [
-      { id: "sol_nmin", text: "Suficiencia FALLA (N_med < N_mín): completar grilla faltante y volver a medir" },
-      { id: "sol_media", text: "Iluminancia media FALLA (E_med < E_req): pasar a LED de mayor flujo (lm), bajar h_lum, sumar luminarias o aclarar paredes" },
-      { id: "sol_unif", text: "Uniformidad FALLA (E_mín < E_med / 2): redistribuir luminarias en grilla pareja en zonas oscuras" },
+      { id: "sol_nmin", text: `Suficiencia FALLA (${mathInline(`${sym("N", "med")} &lt; ${sym("N", "mín")}`)}): completar grilla faltante y volver a medir` },
+      { id: "sol_media", text: `Iluminancia media FALLA (${mathInline(`${sym("E", "med")} &lt; ${sym("E", "req")}`)}): pasar a LED de mayor flujo (lm), bajar ${mathInline(sym("h", "lum"))}, sumar luminarias o aclarar paredes` },
+      { id: "sol_unif", text: `Uniformidad FALLA (${mathInline(`${sym("E", "mín")} &lt; ${frac(sym("E", "med"), "2")}`)}): redistribuir luminarias en grilla pareja en zonas oscuras` },
       { id: "sol_ok", text: "Cumple los 3 criterios (suficiencia, nivel medio y uniformidad): mantener plan de limpieza y mantenimiento" }
     ],
     checklistRequired: requiredSolutions,
@@ -450,7 +450,7 @@ export function genRuido() {
         <p style="margin-top:6px">Calculá el <strong>Nivel Sonoro Total (L<sub>total</sub>)</strong> y verificá si cumple con 85 dBA.</p>
       `,
       fields: [
-        { key: "ltotal", label: "Nivel total (L_total)", unit: "dBA", expected: total, absTolerance: 0.1 }
+        { key: "ltotal", label: `Nivel total (${mathInline(sym("L", "total"))})`, unit: "dBA", expected: total, absTolerance: 0.1 }
       ],
       selects: [
         {
@@ -505,9 +505,9 @@ export function genRuido() {
  * ========================================================================== */
 const ELEC_FAULT_CATALOG = [
   { id: "order", text: "Orden de protecciones incorrecto (debe ser TG → ID → TS)" },
-  { id: "id_lt_tg", text: "Capacidad del diferencial insuficiente (I_n, ID debe ser ≥ I_n, TG)" },
+  { id: "id_lt_tg", text: `Capacidad del diferencial insuficiente (${mathInline(`${sym("I", "n, ID")} &ge; ${sym("I", "n, TG")}`)})` },
   { id: "sens_high", text: "Sensibilidad del diferencial > 30 mA (no protege contra fibrilación)" },
-  { id: "ts_ge_tg", text: "Sin selectividad en seccional (I_n, TS debe ser < I_n, TG)" },
+  { id: "ts_ge_tg", text: `Sin selectividad en seccional (${mathInline(`${sym("I", "n, TS")} &lt; ${sym("I", "n, TG")}`)})` },
   { id: "poles_3p", text: "Llave 3P en circuito 3F+N (todas deben ser 4P para cortar el Neutro)" },
   { id: "pe_switched", text: "Conductor PE pasa por una llave (debe ir directo a Masa/Jabalina sin corte)" },
   { id: "colors", text: "Colores IRAM 2183 incorrectos (L1 marrón, L2 negro, L3 rojo, N celeste, PE verde-amarillo)" }

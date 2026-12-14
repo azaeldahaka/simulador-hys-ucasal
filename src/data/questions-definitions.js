@@ -192,13 +192,13 @@ export const DEFINITION_QUESTIONS = [
     norma: "Res. SRT 84/12 — Magnitudes",
     promptHtml: "¿Cuál es la definición correcta de <strong>Iluminancia (E)</strong> frente a Flujo Luminoso (Φ)?",
     options: [
-      "Iluminancia (E) es la cantidad de flujo luminoso que incide sobre una superficie (unidad: lux = lm/m², medida con luxómetro); Flujo (Φ) es la potencia luminosa total emitida (lumen).",
-      "Iluminancia (E) es la potencia luminosa emitida por la lámpara en todas direcciones medida en candelas.",
-      "Iluminancia (E) es la relación entre lúmenes y watts consumidos (lm/W), medida con sonómetro integrador.",
-      "Iluminancia (E) es el brillo reflejado hacia el ojo del observador medido exclusivamente en nits (cd/m²)."
+      `Iluminancia (${mathInline(sym("E"))}) es la cantidad de flujo luminoso que incide sobre una superficie (unidad: ${mathInline(`lux = ${frac("lm", "m<sup>2</sup>")}`)}, medida con luxómetro); Flujo (&Phi;) es la potencia luminosa total emitida (lumen).`,
+      `Iluminancia (${mathInline(sym("E"))}) es la potencia luminosa emitida por la lámpara en todas direcciones medida en candelas.`,
+      `Iluminancia (${mathInline(sym("E"))}) es la relación entre lúmenes y watts consumidos (${mathInline(frac("lm", "W"))}), medida con sonómetro integrador.`,
+      `Iluminancia (${mathInline(sym("E"))}) es el brillo reflejado hacia el ojo del observador medido exclusivamente en nits (${mathInline(frac("cd", "m<sup>2</sup>"))}).`
     ],
     correctIndex: 0,
-    explanation: "Φ → lúmenes (lm); Rendimiento → lm/W; Intensidad (I) → candelas (cd); Iluminancia (E) → lux (lx) con luxómetro; Luminancia (L) → cd/m²."
+    explanation: `&Phi; &rarr; lúmenes (lm); Rendimiento &rarr; ${mathInline(frac("lm", "W"))}; Intensidad (${mathInline(sym("I"))}) &rarr; candelas (cd); Iluminancia (${mathInline(sym("E"))}) &rarr; lux (lx) con luxómetro; Luminancia (${mathInline(sym("L"))}) &rarr; ${mathInline(frac("cd", "m<sup>2</sup>"))}.`
   },
   {
     id: "def-14",
@@ -240,7 +240,7 @@ export const DEFINITION_QUESTIONS = [
       `NSCE es el nivel sonoro constante en 8 h con igual energía acústica que los tramos variables (${mathInline(`10&middot;log<sub>10</sub>(${frac("1", sym("T"))}&sum;${sym("t", "i")}&middot;10<sup>0,1${sym("N", "i")}</sup>)`)}); Protección Asumida = Atenuación Media − Desv. Estándar.`,
       "NSCE es el promedio aritmético lineal de los decibeles medidos; Protección Asumida = Atenuación Media + Desv. Estándar.",
       "NSCE es la presión sonora pico de impacto medida sin ponderación A; Protección Asumida es igual al NRR sin descuento.",
-      "NSCE mide exclusivamente vibraciones mano-brazo en Hz; Protección Asumida = Potencia / 4πr²."
+      `NSCE mide exclusivamente vibraciones mano-brazo en Hz; Protección Asumida = ${mathInline(frac("Potencia", "4&pi;r<sup>2</sup>"))}.`
     ],
     correctIndex: 0,
     explanation: "Nunca promediar dBA aritméticamente ni sumar la desviación estándar: la desviación estándar SE RESTA a la atenuación media."
@@ -252,13 +252,13 @@ export const DEFINITION_QUESTIONS = [
     norma: "Res. 295/03 Anexo III — Carga Térmica",
     promptHtml: "¿Qué diferencia el <strong>Estrés Térmico</strong> de la <strong>Tensión Térmica</strong> y qué mide el <strong>Termómetro de Globo (T<sub>G</sub>)</strong>?",
     options: [
-      "Estrés térmico es la carga neta de calor ambiental + metabólica a la que se expone el trabajador; Tensión térmica es la respuesta fisiológica del cuerpo; T_G mide calor radiante.",
-      "Estrés térmico es el aumento de pulso cardíaco; Tensión térmica es la humedad del aire medida por el anemómetro; T_G mide presión barométrica.",
+      `Estrés térmico es la carga neta de calor ambiental + metabólica a la que se expone el trabajador; Tensión térmica es la respuesta fisiológica del cuerpo; ${mathInline(sym("T", "G"))} mide calor radiante.`,
+      `Estrés térmico es el aumento de pulso cardíaco; Tensión térmica es la humedad del aire medida por el anemómetro; ${mathInline(sym("T", "G"))} mide presión barométrica.`,
       "Son dos nombres del índice TGBH cuando no hay exposición solar directa en exteriores.",
-      "T_G mide temperatura seca del aire y el estrés por frío comienza por encima de 38,5 °C internos."
+      `${mathInline(sym("T", "G"))} mide temperatura seca del aire y el estrés por frío comienza por encima de 38,5 °C internos.`
     ],
     correctIndex: 0,
-    explanation: "T_BH = humedad/evaporación; T_G = calor radiante (esfera negro de humo); T_BS = temperatura seca del aire; Anemómetro = velocidad del aire."
+    explanation: `${mathInline(sym("T", "BH"))} = humedad/evaporación; ${mathInline(sym("T", "G"))} = calor radiante (esfera negro de humo); ${mathInline(sym("T", "BS"))} = temperatura seca del aire; Anemómetro = velocidad del aire.`
   },
   {
     id: "def-18",
@@ -273,7 +273,7 @@ export const DEFINITION_QUESTIONS = [
       "NAM establece los kilogramos máximos de matafuegos; Presión Positiva se usa exclusivamente en excavaciones > 1,30 m."
     ],
     correctIndex: 0,
-    explanation: "Presión positiva (P_int > P_ext) impide que entre suciedad/gases; Presión negativa (P_int < P_ext) impide que salgan contaminantes del recinto."
+    explanation: `Presión positiva (${mathInline(`${sym("P", "int")} &gt; ${sym("P", "ext")}`)}) impide que entre suciedad/gases; Presión negativa (${mathInline(`${sym("P", "int")} &lt; ${sym("P", "ext")}`)}) impide que salgan contaminantes del recinto.`
   },
   {
     id: "def-19",

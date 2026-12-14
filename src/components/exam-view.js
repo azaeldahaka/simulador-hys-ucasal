@@ -1,7 +1,10 @@
 /**
  * Vista: Generador y Simulacro Completo de Examen Final HyS (100 pts, corte 60/100).
+ * - Navegación punto por punto durante el examen con scroll automático arriba.
+ * - Al finalizar/entregar: vista única completa con la nota final y los 7 puntos en orden calificados.
  */
 import { appState } from "../core/state.js";
+import { scrollPageTop } from "../core/dom.js";
 import { ExamTimer } from "../core/timer.js";
 import {
   buildFinalExamModel,
@@ -59,6 +62,7 @@ function submitCurrentExam() {
   const mainEl = document.getElementById("app-content");
   if (mainEl && appState.currentMode === "exam") {
     renderExamView(mainEl);
+    scrollPageTop();
   }
 }
 
@@ -109,7 +113,7 @@ function renderDefCard(defItem, selectedIdx, correctResult, dataAttrPrefix) {
       </div>
       ${currentGrading ? `
         <div class="steps-box">
-          <div class="steps-head">${correctResult ? "✅ Correcto (5/5 pts)" : "❌ Incorrecto (0/5 pts)"}</div>
+          <div class="steps-head">${correctResult ? "✅ Correcto (5 / 5 pts)" : selectedIdx === null ? "⚪ Sin responder (0 / 5 pts)" : "❌ Incorrecto (0 / 5 pts)"}</div>
           <div class="steps-body"><p>${defItem.explanation}</p></div>
         </div>
       ` : ""}
@@ -153,7 +157,7 @@ function renderTfMiniList(tfItems, tfChoices, tfResults) {
               </div>
               ${currentGrading ? `
                 <div class="trap-box">
-                  <strong>${ok ? "✅ +1 pt" : "❌ 0 pts"} — Radar Cazabobos:</strong> ${tf.radarTrap}
+                  <strong>${ok ? "✅ +1 pt" : val === null ? "⚪ Sin responder (0 pts)" : "❌ 0 pts"} — Radar Cazabobos:</strong> ${tf.radarTrap}
                 </div>
               ` : ""}
             </div>
@@ -171,23 +175,28 @@ function renderExamSummaryBanner() {
     <article class="quiz-card exam-result-banner ${g.passed ? "is-pass" : "is-fail"}">
       <div class="exam-score-row">
         <div>
-          <span class="badge ${g.passed ? "badge-norma" : "badge-red"}">${g.passed ? "✅ APROBADO (≥ 60)" : "❌ DESAPROBADO (< 60)"}</span>
-          <h3 style="font-size:22px;font-weight:800;margin-top:8px">Nota Final: ${g.percentage} / 100 pts</h3>
-          <p class="view-lead">Podés navegar por los puntos 1 al 7 abajo para revisar cada fórmula, fallo y Radar Cazabobos.</p>
+          <span class="badge ${g.passed ? "badge-norma" : "badge-red"}">${g.passed ? "✅ APROBADO (≥ 60/100)" : "❌ DESAPROBADO (< 60/100)"}</span>
+          <h3 style="font-size:24px;font-weight:800;margin-top:8px">Calificación Final: ${g.percentage} / 100 pts</h3>
+          <p class="view-lead">Abajo tenés los <strong>7 puntos completos en orden</strong> con tu calificación en cada uno y su corrección desarrollada.</p>
         </div>
         <button class="btn btn-primary" id="btn-exam-retry-top">🔄 Generar Otro Final</button>
       </div>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>Punto</th><th>Tema</th><th>Puntaje</th></tr></thead>
+          <thead><tr><th>Punto</th><th>Tema Evaluado</th><th>Calificación</th></tr></thead>
           <tbody>
-            ${g.sections.map((s) => `
-              <tr>
-                <td><strong>P${s.number}</strong></td>
-                <td>${s.title}</td>
-                <td><strong>${s.earnedPoints} / ${s.maxPoints}</strong></td>
-              </tr>
-            `).join("")}
+            ${g.sections.map((s) => {
+              const full = s.earnedPoints >= s.maxPoints - 0.05;
+              const zero = s.earnedPoints <= 0.05;
+              const badgeCls = full ? "badge-norma" : zero ? "badge-red" : "badge-yellow";
+              return `
+                <tr>
+                  <td><a href="#exam-graded-${s.id}" style="color:var(--accent-light);font-weight:800;text-decoration:none">P${s.number}</a></td>
+                  <td>${s.title}</td>
+                  <td><span class="badge ${badgeCls}">${s.earnedPoints} / ${s.maxPoints} pts</span></td>
+                </tr>
+              `;
+            }).join("")}
           </tbody>
         </table>
       </div>
@@ -196,7 +205,7 @@ function renderExamSummaryBanner() {
 }
 
 function renderPointContent(pt, ans, secGrade) {
-  const showHint = pt.problem?.topicKey === "te"; // UCASAL sí entrega tabla 1338/96
+  const showHint = pt.problem?.topicKey === "te";
 
   if (pt.kind === "problem") {
     return renderProblemBodyHtml(pt.problem, ans, secGrade?.probEval || null, { showHintTable: showHint });
@@ -215,11 +224,33 @@ function renderPointContent(pt, ans, secGrade) {
       .join("");
   }
 
-  // compound_fire_tf
   return `
     ${renderProblemBodyHtml(pt.problem, ans.problem, secGrade?.probEval || null, { showHintTable: false })}
     ${renderTfMiniList(pt.tfItems, ans.tfChoices, secGrade?.tfResults || null)}
   `;
+}
+
+function renderAllGradedPoints() {
+  return currentExam.points
+    .map((p, idx) => {
+      const sec = currentGrading.sections[idx];
+      const full = sec.earnedPoints >= sec.maxPoints - 0.05;
+      const zero = sec.earnedPoints <= 0.05;
+      const badgeCls = full ? "badge-norma" : zero ? "badge-red" : "badge-yellow";
+
+      return `
+        <section id="exam-graded-${p.id}" class="graded-point-block">
+          <div class="graded-point-header">
+            <h3 style="font-size:18px;font-weight:800">${p.title}</h3>
+            <span class="badge ${badgeCls}" style="font-size:13px;padding:6px 10px">
+              Calificación: ${sec.earnedPoints} / ${sec.maxPoints} pts
+            </span>
+          </div>
+          ${renderPointContent(p, currentAnswers[p.id], sec)}
+        </section>
+      `;
+    })
+    .join("");
 }
 
 export function renderExamView(container) {
@@ -229,7 +260,6 @@ export function renderExamView(container) {
 
   const pt = currentExam.points[activePointIdx];
   const ans = currentAnswers[pt.id];
-  const secGrade = currentGrading?.sections?.[activePointIdx] || null;
   const history = appState.stats.examHistory || [];
 
   container.innerHTML = `
@@ -242,45 +272,65 @@ export function renderExamView(container) {
         <div class="exam-controls-row">
           <div class="timer-pill" aria-live="polite">⏱️ <span id="exam-timer-display">${timerText}</span></div>
           <button class="btn btn-secondary" id="btn-new-exam">🔄 Nuevo Modelo</button>
-          <button class="btn btn-primary" id="btn-submit-exam" ${currentGrading ? "disabled" : ""}>📝 Entregar Final</button>
+          ${!currentGrading ? `<button class="btn btn-primary" id="btn-submit-exam">📝 Finalizar Modelo</button>` : ""}
         </div>
       </div>
 
-      ${renderExamSummaryBanner()}
+      ${currentGrading ? `
+        ${renderExamSummaryBanner()}
 
-      <div class="filter-bar">
-        ${currentExam.points.map((p, idx) => {
-          const touched = hasUserTouchedPoint(p, currentAnswers[p.id]);
-          const sec = currentGrading?.sections?.[idx];
-          const suffix = sec ? ` (${sec.earnedPoints}/${sec.maxPoints})` : touched ? " •" : "";
-          return `
-            <button class="chip ${activePointIdx === idx ? "active" : ""}" data-exam-step="${idx}">
-              ${p.label}${suffix}
-            </button>
-          `;
-        }).join("")}
-      </div>
-
-      <div id="exam-point-host">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
-          <h3 style="font-size:17px;font-weight:800">${pt.title}</h3>
-          <span class="badge badge-norma">${pt.maxPoints} puntos</span>
+        <div class="filter-bar">
+          ${currentExam.points.map((p, idx) => {
+            const sec = currentGrading.sections[idx];
+            return `
+              <button class="chip" data-jump-graded="exam-graded-${p.id}">
+                ${p.label} (${sec.earnedPoints}/${sec.maxPoints})
+              </button>
+            `;
+          }).join("")}
         </div>
-        ${renderPointContent(pt, ans, secGrade)}
-      </div>
 
-      <div class="drill-actions-bar" style="justify-content:space-between">
-        <button class="btn btn-secondary" id="btn-exam-prev" ${activePointIdx === 0 ? "disabled" : ""}>← Punto anterior</button>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          ${activePointIdx < currentExam.points.length - 1
-            ? `<button class="btn btn-primary" id="btn-exam-next">Siguiente punto →</button>`
-            : `<button class="btn btn-primary" id="btn-submit-exam-bottom" ${currentGrading ? "disabled" : ""}>✅ Entregar y Corregir Final</button>`
-          }
+        <div id="exam-all-graded-list">
+          ${renderAllGradedPoints()}
         </div>
-      </div>
+
+        <div class="drill-actions-bar" style="justify-content:space-between;margin-top:18px">
+          <button class="btn btn-secondary" id="btn-back-top">↑ Subir al Resumen</button>
+          <button class="btn btn-primary" id="btn-exam-retry-bottom">🔄 Generar Otro Final</button>
+        </div>
+      ` : `
+        <div class="filter-bar">
+          ${currentExam.points.map((p, idx) => {
+            const touched = hasUserTouchedPoint(p, currentAnswers[p.id]);
+            return `
+              <button class="chip ${activePointIdx === idx ? "active" : ""}" data-exam-step="${idx}">
+                ${p.label}${touched ? " •" : ""}
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        <div id="exam-point-host">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+            <h3 style="font-size:17px;font-weight:800">${pt.title}</h3>
+            <span class="badge badge-norma">${pt.maxPoints} puntos</span>
+          </div>
+          ${renderPointContent(pt, ans, null)}
+        </div>
+
+        <div class="drill-actions-bar" style="justify-content:space-between">
+          <button class="btn btn-secondary" id="btn-exam-prev" ${activePointIdx === 0 ? "disabled" : ""}>← Punto anterior</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${activePointIdx < currentExam.points.length - 1
+              ? `<button class="btn btn-primary" id="btn-exam-next">Siguiente punto →</button>`
+              : `<button class="btn btn-primary" id="btn-submit-exam-bottom">✅ Finalizar y Corregir Final</button>`
+            }
+          </div>
+        </div>
+      `}
 
       ${history.length > 0 ? `
-        <article class="quiz-card" style="margin-top:20px">
+        <article class="quiz-card" style="margin-top:24px">
           <h3 class="law-title" style="margin-bottom:8px">Últimos Simulacros Guardados</h3>
           <div class="table-wrap">
             <table class="data-table">
@@ -312,6 +362,14 @@ export function renderExamView(container) {
     btn.addEventListener("click", () => {
       activePointIdx = Number(btn.dataset.examStep);
       renderExamView(container);
+      scrollPageTop();
+    });
+  });
+
+  container.querySelectorAll("[data-jump-graded]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.jumpGraded);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   });
 
@@ -344,10 +402,20 @@ export function renderExamView(container) {
 
   const bindNew = (sel) => {
     const el = container.querySelector(sel);
-    if (el) el.addEventListener("click", () => { startNewExam(); renderExamView(container); });
+    if (el) {
+      el.addEventListener("click", () => {
+        startNewExam();
+        renderExamView(container);
+        scrollPageTop();
+      });
+    }
   };
   bindNew("#btn-new-exam");
   bindNew("#btn-exam-retry-top");
+  bindNew("#btn-exam-retry-bottom");
+
+  const btnBackTop = container.querySelector("#btn-back-top");
+  if (btnBackTop) btnBackTop.addEventListener("click", scrollPageTop);
 
   const bindSubmit = (sel) => {
     const el = container.querySelector(sel);
@@ -357,8 +425,20 @@ export function renderExamView(container) {
   bindSubmit("#btn-submit-exam-bottom");
 
   const prev = container.querySelector("#btn-exam-prev");
-  if (prev) prev.addEventListener("click", () => { activePointIdx = Math.max(0, activePointIdx - 1); renderExamView(container); });
+  if (prev) {
+    prev.addEventListener("click", () => {
+      activePointIdx = Math.max(0, activePointIdx - 1);
+      renderExamView(container);
+      scrollPageTop();
+    });
+  }
 
   const next = container.querySelector("#btn-exam-next");
-  if (next) next.addEventListener("click", () => { activePointIdx = Math.min(currentExam.points.length - 1, activePointIdx + 1); renderExamView(container); });
+  if (next) {
+    next.addEventListener("click", () => {
+      activePointIdx = Math.min(currentExam.points.length - 1, activePointIdx + 1);
+      renderExamView(container);
+      scrollPageTop();
+    });
+  }
 }

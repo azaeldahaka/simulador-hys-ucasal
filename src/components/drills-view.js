@@ -2,6 +2,7 @@
  * Vista: Entrenador Infinito de Cuadros Numéricos, Matrices P×G y SVG 3F+N (Fase 2).
  */
 import { appState } from "../core/state.js";
+import { scrollPageTop } from "../core/dom.js";
 import { GENERATOR_BY_TOPIC } from "../data/generators.js";
 import {
   createEmptyAnswerState,
@@ -99,6 +100,7 @@ export function renderDrillsView(container) {
       currentAnswer = createEmptyAnswerState();
       currentEval = null;
       renderDrillsView(container);
+      scrollPageTop();
     });
   }
 }

@@ -561,3 +561,19 @@
     align-items: center;
   }
 }
+
+.graded-point-block {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline-strong);
+  scroll-margin-top: 78px;
+}
+
+.graded-point-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
