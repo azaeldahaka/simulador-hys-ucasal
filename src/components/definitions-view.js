@@ -62,7 +62,7 @@ export function renderDefinitionsView(container) {
 
           <p class="law-title" style="font-size:16.5px;line-height:1.5;margin-bottom:16px">${item.promptHtml}</p>
 
-          <div class="options-grid" style="grid-template-columns:1fr">
+          <div class="options-grid" style="grid-template-columns:minmax(0, 1fr)">
             ${item.shuffledOptions.map((optText, idx) => {
               let cls = "";
               if (selectedOptIdx !== null) {

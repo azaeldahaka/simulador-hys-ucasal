@@ -35,14 +35,14 @@
 /* Radar & Normas */
 .radar-toolbar {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   margin-bottom: 12px;
 }
 
 @media (min-width: 768px) {
   .radar-toolbar {
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     align-items: center;
   }
 }
@@ -304,7 +304,7 @@
 /* Stats Grid en Modal */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 16px;
 }
@@ -331,6 +331,12 @@
 }
 
 /* Colores IRAM en Machete */
+.swatch-pair {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
 .swatch {
   display: inline-block;
   width: 12px;
@@ -895,7 +901,7 @@
 /* Segmented Control (Apuntes) */
 .segmented-control {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   background: var(--surface);
@@ -925,7 +931,7 @@
 /* Compact 7-Step Rail (Simulacro P1..P7 en 1 fila) */
 .exam-step-rail {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
   background: var(--surface);
   padding: 4px;
@@ -1000,6 +1006,8 @@
 .bottom-sheet {
   width: 100%;
   max-width: 520px;
+  max-height: 85dvh;
+  overflow-y: auto;
   background: var(--surface);
   border-radius: 20px 20px 0 0;
   padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));

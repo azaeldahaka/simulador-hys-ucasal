@@ -131,25 +131,26 @@ function renderTablesSection() {
         <div class="table-wrap">
           <table class="data-table">
             <thead>
-              <tr><th>Carga de Fuego Q (R3)</th><th>Potencial Extintor</th><th>Regla Rápida</th></tr>
+              <tr><th>Carga de Fuego Q (R3)</th><th>Potencial Extintor</th></tr>
             </thead>
             <tbody>
-              <tr><td>Hasta 15 kg/m²</td><td><strong>1A : 4B</strong></td><td rowspan="4">1 matafuego cada 200 m² · Máx. 20 m (A) / 15 m (B)</td></tr>
+              <tr><td>Hasta 15 kg/m²</td><td><strong>1A : 4B</strong></td></tr>
               <tr><td>16 a 30 kg/m²</td><td><strong>2A : 6B</strong></td></tr>
               <tr><td>31 a 60 kg/m²</td><td><strong>3A : 8B</strong></td></tr>
               <tr><td>61 a 100 kg/m²</td><td><strong>6A : 10B</strong></td></tr>
             </tbody>
           </table>
         </div>
+        <p class="formula-note"><strong>Regla rápida:</strong> 1 matafuego cada 200 m² · Distancia máx. 20 m (Clase A) / 15 m (Clase B).</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr><th>Conductor 3F+N</th><th>Color IRAM 2183</th><th>Trampa típica</th></tr>
             </thead>
             <tbody>
-              <tr><td>L1 / L2 / L3</td><td><span class="swatch" style="background:#7c2d12"></span>Marrón · <span class="swatch" style="background:#111827"></span>Negro · <span class="swatch" style="background:#dc2626"></span>Rojo</td><td>Poner L3 gris (MAL)</td></tr>
-              <tr><td>Neutro (N)</td><td><span class="swatch" style="background:#38bdf8"></span>Celeste</td><td>Poner N negro (MAL)</td></tr>
-              <tr><td>Tierra (PE)</td><td><span class="swatch" style="background:linear-gradient(90deg,#16a34a 50%,#facc15 50%)"></span>Verde-Amarillo</td><td>Poner PE azul o cortarlo en TG</td></tr>
+              <tr><td>L1 / L2 / L3</td><td><span class="swatch-pair"><span class="swatch" style="background:#7c2d12"></span>Marrón</span> · <span class="swatch-pair"><span class="swatch" style="background:#111827"></span>Negro</span> · <span class="swatch-pair"><span class="swatch" style="background:#dc2626"></span>Rojo</span></td><td>Poner L3 gris (MAL)</td></tr>
+              <tr><td>Neutro (N)</td><td><span class="swatch-pair"><span class="swatch" style="background:#38bdf8"></span>Celeste</span></td><td>Poner N negro (MAL)</td></tr>
+              <tr><td>Tierra (PE)</td><td><span class="swatch-pair"><span class="swatch" style="background:linear-gradient(90deg,#16a34a 50%,#facc15 50%)"></span>Verde-Amarillo</span></td><td>Poner PE azul o cortarlo en TG</td></tr>
             </tbody>
           </table>
         </div>

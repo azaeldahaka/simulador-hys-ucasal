@@ -148,7 +148,7 @@ function renderDefCard(defItem, selectedIdx, correctResult, dataAttrPrefix) {
     <article class="quiz-card">
       ${renderCardMetaBadges(defItem)}
       <p class="law-title" style="font-size:16px;margin-bottom:14px">${defItem.promptHtml}</p>
-      <div class="options-grid" style="grid-template-columns:1fr">
+      <div class="options-grid" style="grid-template-columns:minmax(0, 1fr)">
         ${defItem.shuffledOptions.map((optText, idx) => {
           let cls = "";
           if (currentGrading) {
