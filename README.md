@@ -20,7 +20,7 @@ Cada vez que hacés clic en **Nuevo Modelo**, el generador arma un examen distin
 - **Punto 6 (`10 pts`) — Definiciones y Leyes Anti-Obvias (`2 × 5 pts`):** consignas de selección única con distractores muy parecidos.
 - **Punto 7 (`15 pts`) — Incendios / Evacuación (`Anexo VII`, `10 pts`) + 5 V/F Capciosos (`5 pts`):** cantidad de matafuegos (`⌈S/200⌉`), potencial extintor `R3`, Red de Hidrantes (`E3`/`E4`), tiempo de evacuación y 5 afirmaciones de Verdadero/Falso nivel final.
 
-Además podés alternar arriba entre **`🎯 Modelo 2026`** y **`📚 U1–U7 Completo`** (incluye Ergonomía, Vibraciones, Carga Térmica, Ventilación, `Res. 311/03` y `Dec. 911/96`).
+Además podés alternar arriba entre **`🎯 Modelo 2026`** y **`📚 U1–U7 Completo`** (incluye Ergonomía, Vibraciones, Carga Térmica, Ventilación, `Res. 311/03` y `Dec. 911/96`), **volver a abrir cualquier simulacro guardado** tocando su fila en el historial, y **compartir / descargar el examen rendido** en **PDF Completo**, **Imagen Resumen (`PNG`)** o **Imagen Completa (`P1–P7`)**.
 
 ### 2. ⚡ Verdadero / Falso Capcioso (`41` ítems)
 - Afirmaciones con trampas literales de finales UCASAL (`2020–2026`), filtrables por **Unidad (`U1–U7`)** y por **Radar (`🔴 Fijas / 🟡 Probables / ⚪ Reconocer`)**.

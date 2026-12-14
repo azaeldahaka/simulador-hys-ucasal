@@ -1,0 +1,138 @@
+/**
+ * Hoja de Impresión / Exportación a PDF Completo (@media print).
+ * Mantiene fórmulas apiladas (.mfrac), tablas y esquemas SVG 3F+N en calidad vectorial.
+ */
+
+.print-report-header {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 12.5px;
+  }
+
+  .app-header,
+  .bottom-nav,
+  .exam-controls-row,
+  .filter-bar,
+  .drill-actions-bar,
+  .no-print,
+  .no-export,
+  .saved-history-card {
+    display: none !important;
+  }
+
+  .view-wrapper {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .print-report-header {
+    display: block !important;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  .print-report-header h1 {
+    font-size: 18px;
+    color: #0f172a;
+  }
+
+  .print-report-header p {
+    font-size: 12px;
+    color: #334155;
+    margin-top: 2px;
+  }
+
+  .quiz-card,
+  .matrix-card-row,
+  .field-box,
+  .mini-field,
+  .check-option,
+  .steps-box,
+  .trap-box {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+
+  .field-box.is-ok,
+  .mini-field.is-ok,
+  .check-option.is-ok,
+  .choice-option.correct {
+    border: 1.5px solid #059669 !important;
+    background: #ecfdf5 !important;
+    color: #064e3b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .field-box.is-err,
+  .mini-field.is-err,
+  .check-option.is-err,
+  .choice-option.wrong {
+    border: 1.5px solid #e11d48 !important;
+    background: #fff1f2 !important;
+    color: #881337 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .choice-option {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    min-height: 36px !important;
+    padding: 8px 10px !important;
+  }
+
+  .law-title,
+  .law-summary,
+  .view-title,
+  .view-lead,
+  .field-label,
+  .matrix-desc,
+  .steps-body p,
+  .data-table th,
+  .data-table td {
+    color: #0f172a !important;
+  }
+
+  .math-block {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #94a3b8 !important;
+    border-left: 3px solid #059669 !important;
+    break-inside: avoid;
+  }
+
+  .math-inline {
+    color: #0f172a !important;
+  }
+
+  .svg-panel {
+    background: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    break-inside: avoid;
+  }
+
+  .elec-svg {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+}

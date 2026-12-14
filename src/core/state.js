@@ -38,7 +38,7 @@ class AppState {
   }
 
   recordExamResult(result) {
-    this.stats.examHistory = [result, ...(this.stats.examHistory || [])].slice(0, 20);
+    this.stats.examHistory = [result, ...(this.stats.examHistory || [])].slice(0, 12);
     storage.saveStats(this.stats);
     this.notify("stats-change", this.stats);
   }

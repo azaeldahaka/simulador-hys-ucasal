@@ -1,11 +1,17 @@
 /**
  * Vista: Generador y Simulacro Completo de Examen Final HyS (100 pts, corte 60/100).
- * - Navegación punto por punto durante el examen con scroll automático arriba.
- * - Al finalizar/entregar: vista única completa con la nota final y los 7 puntos en orden calificados.
+ * - Navegación punto por punto con scroll automático arriba.
+ * - Vista única completa de los 7 puntos calificados al finalizar o al reabrir un simulacro guardado.
+ * - Exportación 100% offline: PDF Completo, Tarjeta Resumen PNG e Imagen Completa PNG.
  */
 import { appState } from "../core/state.js";
 import { scrollPageTop } from "../core/dom.js";
 import { ExamTimer } from "../core/timer.js";
+import {
+  exportExamPdf,
+  exportSummaryCardPng,
+  exportFullExamPng
+} from "../core/exporter.js";
 import {
   buildFinalExamModel,
   createEmptyExamAnswers,
@@ -20,6 +26,8 @@ import { renderCardMetaBadges } from "./quiz-renderer.js";
 let currentExam = null;
 let currentAnswers = null;
 let currentGrading = null;
+let currentDateIso = null;
+let viewingSavedId = null;
 let activePointIdx = 0;
 let examTimer = null;
 let timerText = "90:00";
@@ -45,6 +53,8 @@ function startNewExam() {
   currentExam = buildFinalExamModel(appState.settings.programScope);
   currentAnswers = createEmptyExamAnswers(currentExam);
   currentGrading = null;
+  currentDateIso = null;
+  viewingSavedId = null;
   activePointIdx = 0;
   stopAndResetTimer(appState.settings.examDurationMinutes || 90);
 }
@@ -53,17 +63,39 @@ function submitCurrentExam() {
   if (!currentExam || currentGrading) return;
   if (examTimer) examTimer.stop();
   currentGrading = gradeFinalExam(currentExam, currentAnswers);
+  currentDateIso = new Date().toISOString();
+  viewingSavedId = currentExam.id;
+
   appState.recordExamResult({
-    dateIso: new Date().toISOString(),
+    id: currentExam.id,
+    dateIso: currentDateIso,
     scope: currentExam.scope,
     score: currentGrading.percentage,
-    passed: currentGrading.passed
+    passed: currentGrading.passed,
+    snapshot: {
+      exam: JSON.parse(JSON.stringify(currentExam)),
+      answers: JSON.parse(JSON.stringify(currentAnswers)),
+      grading: JSON.parse(JSON.stringify(currentGrading))
+    }
   });
+
   const mainEl = document.getElementById("app-content");
   if (mainEl && appState.currentMode === "exam") {
     renderExamView(mainEl);
     scrollPageTop();
   }
+}
+
+function openSavedExam(historyEntry, container) {
+  if (!historyEntry || !historyEntry.snapshot) return;
+  if (examTimer) examTimer.stop();
+  currentExam = JSON.parse(JSON.stringify(historyEntry.snapshot.exam));
+  currentAnswers = JSON.parse(JSON.stringify(historyEntry.snapshot.answers));
+  currentGrading = JSON.parse(JSON.stringify(historyEntry.snapshot.grading));
+  currentDateIso = historyEntry.dateIso;
+  viewingSavedId = historyEntry.id || historyEntry.dateIso;
+  renderExamView(container);
+  scrollPageTop();
 }
 
 function hasUserTouchedPoint(pt, ans) {
@@ -171,16 +203,37 @@ function renderTfMiniList(tfItems, tfChoices, tfResults) {
 function renderExamSummaryBanner() {
   if (!currentGrading) return "";
   const g = currentGrading;
+  const formattedDate = currentDateIso
+    ? new Date(currentDateIso).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+    : "";
+
   return `
     <article class="quiz-card exam-result-banner ${g.passed ? "is-pass" : "is-fail"}">
       <div class="exam-score-row">
         <div>
-          <span class="badge ${g.passed ? "badge-norma" : "badge-red"}">${g.passed ? "✅ APROBADO (≥ 60/100)" : "❌ DESAPROBADO (< 60/100)"}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <span class="badge ${g.passed ? "badge-norma" : "badge-red"}">${g.passed ? "✅ APROBADO (≥ 60/100)" : "❌ DESAPROBADO (< 60/100)"}</span>
+            ${formattedDate ? `<span class="badge badge-unit">📅 ${formattedDate}</span>` : ""}
+          </div>
           <h3 style="font-size:24px;font-weight:800;margin-top:8px">Calificación Final: ${g.percentage} / 100 pts</h3>
-          <p class="view-lead">Abajo tenés los <strong>7 puntos completos en orden</strong> con tu calificación en cada uno y su corrección desarrollada.</p>
+          <p class="view-lead">Abajo tenés los <strong>7 puntos completos en orden</strong> con su calificación individual y corrección desarrollada.</p>
         </div>
-        <button class="btn btn-primary" id="btn-exam-retry-top">🔄 Generar Otro Final</button>
+        <button class="btn btn-primary no-export" id="btn-exam-retry-top">🔄 Generar Otro Final</button>
       </div>
+
+      <div class="export-actions-bar no-export">
+        <button class="btn btn-secondary" id="btn-export-pdf" title="Guardar o compartir el examen completo en PDF vectorial">
+          📄 PDF Completo
+        </button>
+        <button class="btn btn-secondary" id="btn-export-card-png" title="Compartir tarjeta resumen con nota y desglose P1–P7">
+          🪪 Imagen Resumen
+        </button>
+        <button class="btn btn-secondary" id="btn-export-full-png" title="Generar imagen PNG larga con los 7 puntos completos">
+          🖼️ Imagen Completa (P1–P7)
+        </button>
+        <span id="export-status-msg" class="export-status-msg" aria-live="polite"></span>
+      </div>
+
       <div class="table-wrap">
         <table class="data-table">
           <thead><tr><th>Punto</th><th>Tema Evaluado</th><th>Calificación</th></tr></thead>
@@ -253,6 +306,46 @@ function renderAllGradedPoints() {
     .join("");
 }
 
+function renderHistoryTable(history) {
+  if (!history || history.length === 0) return "";
+  return `
+    <article class="quiz-card saved-history-card" style="margin-top:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <h3 class="law-title">Últimos Simulacros Guardados</h3>
+        <span style="font-size:12px;color:var(--text-muted)">Tocá cualquier fila para volver a ver el modelo rendido</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Fecha</th><th>Modalidad</th><th>Nota</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody>
+            ${history.slice(0, 10).map((h, idx) => {
+              const hasSnap = Boolean(h.snapshot && h.snapshot.exam && h.snapshot.grading);
+              const entryKey = h.id || h.dateIso;
+              const isViewing = currentGrading && viewingSavedId === entryKey;
+              return `
+                <tr class="${hasSnap ? "history-row-clickable" : ""} ${isViewing ? "is-active-history" : ""}" ${hasSnap ? `data-open-saved-idx="${idx}"` : ""}>
+                  <td>${new Date(h.dateIso).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
+                  <td>${h.scope === "FULL_U1_U7" ? "U1–U7 Completo" : "Modelo 2026"}</td>
+                  <td><strong>${h.score} / 100</strong></td>
+                  <td>${h.passed ? "✅ Aprobado" : "❌ Desaprobado"}</td>
+                  <td>
+                    ${hasSnap
+                      ? `<button class="btn btn-secondary" style="min-height:34px;padding:5px 12px;font-size:12px" data-open-saved-btn="${idx}">
+                          ${isViewing ? "📂 Abierto" : "👁️ Ver modelo"}
+                        </button>`
+                      : `<span style="font-size:11.5px;color:var(--text-muted)">Solo puntaje (v1.4)</span>`
+                    }
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  `;
+}
+
 export function renderExamView(container) {
   if (!currentExam || (currentExam.scope !== appState.settings.programScope && !currentGrading)) {
     startNewExam();
@@ -261,40 +354,48 @@ export function renderExamView(container) {
   const pt = currentExam.points[activePointIdx];
   const ans = currentAnswers[pt.id];
   const history = appState.stats.examHistory || [];
+  const scopeTitle = currentExam.scope === "FULL_U1_U7" ? "Programa U1–U7" : "Modelo 2026";
 
   container.innerHTML = `
     <section class="view-wrapper animate-fade-in">
-      <div class="exam-topbar">
+      <div class="exam-topbar no-print">
         <div>
-          <h2 class="view-title">Simulacro de Examen Final (${currentExam.scope === "FULL_U1_U7" ? "Programa U1–U7" : "Modelo 2026"})</h2>
+          <h2 class="view-title">Simulacro de Examen Final (${scopeTitle})</h2>
           <p class="view-lead">7 puntos parametrizados (${currentExam.totalMaxPoints} pts totales, aprobación 60/100). Cada nuevo final genera casos y números distintos.</p>
         </div>
         <div class="exam-controls-row">
-          <div class="timer-pill" aria-live="polite">⏱️ <span id="exam-timer-display">${timerText}</span></div>
+          ${!currentGrading ? `<div class="timer-pill" aria-live="polite">⏱️ <span id="exam-timer-display">${timerText}</span></div>` : ""}
           <button class="btn btn-secondary" id="btn-new-exam">🔄 Nuevo Modelo</button>
           ${!currentGrading ? `<button class="btn btn-primary" id="btn-submit-exam">📝 Finalizar Modelo</button>` : ""}
         </div>
       </div>
 
       ${currentGrading ? `
-        ${renderExamSummaryBanner()}
+        <div id="exam-export-root">
+          <div class="print-report-header">
+            <h1>Simulador Final — Higiene y Seguridad (UCASAL)</h1>
+            <p>Modalidad: ${scopeTitle} • Calificación: ${currentGrading.percentage} / 100 pts (${currentGrading.passed ? "APROBADO" : "DESAPROBADO"}) • Fecha: ${currentDateIso ? new Date(currentDateIso).toLocaleString("es-AR") : ""}</p>
+          </div>
 
-        <div class="filter-bar">
-          ${currentExam.points.map((p, idx) => {
-            const sec = currentGrading.sections[idx];
-            return `
-              <button class="chip" data-jump-graded="exam-graded-${p.id}">
-                ${p.label} (${sec.earnedPoints}/${sec.maxPoints})
-              </button>
-            `;
-          }).join("")}
+          ${renderExamSummaryBanner()}
+
+          <div class="filter-bar no-export">
+            ${currentExam.points.map((p, idx) => {
+              const sec = currentGrading.sections[idx];
+              return `
+                <button class="chip" data-jump-graded="exam-graded-${p.id}">
+                  ${p.label} (${sec.earnedPoints}/${sec.maxPoints})
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <div id="exam-all-graded-list">
+            ${renderAllGradedPoints()}
+          </div>
         </div>
 
-        <div id="exam-all-graded-list">
-          ${renderAllGradedPoints()}
-        </div>
-
-        <div class="drill-actions-bar" style="justify-content:space-between;margin-top:18px">
+        <div class="drill-actions-bar no-print" style="justify-content:space-between;margin-top:18px">
           <button class="btn btn-secondary" id="btn-back-top">↑ Subir al Resumen</button>
           <button class="btn btn-primary" id="btn-exam-retry-bottom">🔄 Generar Otro Final</button>
         </div>
@@ -329,26 +430,7 @@ export function renderExamView(container) {
         </div>
       `}
 
-      ${history.length > 0 ? `
-        <article class="quiz-card" style="margin-top:24px">
-          <h3 class="law-title" style="margin-bottom:8px">Últimos Simulacros Guardados</h3>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead><tr><th>Fecha</th><th>Modalidad</th><th>Nota</th><th>Estado</th></tr></thead>
-              <tbody>
-                ${history.slice(0, 5).map((h) => `
-                  <tr>
-                    <td>${new Date(h.dateIso).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
-                    <td>${h.scope === "FULL_U1_U7" ? "U1–U7 Completo" : "Modelo 2026"}</td>
-                    <td><strong>${h.score} / 100</strong></td>
-                    <td>${h.passed ? "✅ Aprobado" : "❌ Desaprobado"}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </article>
-      ` : ""}
+      ${renderHistoryTable(history)}
     </section>
   `;
 
@@ -356,6 +438,69 @@ export function renderExamView(container) {
   if (host && !currentGrading) {
     if (pt.kind === "problem") bindProblemInputs(host, ans);
     else if (pt.kind === "compound_legal" || pt.kind === "compound_fire_tf") bindProblemInputs(host, ans.problem);
+  }
+
+  // Reabrir simulacros guardados (clic en fila o botón)
+  container.querySelectorAll("[data-open-saved-idx]").forEach((row) => {
+    row.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      const idx = Number(row.dataset.openSavedIdx);
+      openSavedExam(history[idx], container);
+    });
+  });
+
+  container.querySelectorAll("[data-open-saved-btn]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const idx = Number(btn.dataset.openSavedBtn);
+      openSavedExam(history[idx], container);
+    });
+  });
+
+  // Botones de Exportación (PDF / Tarjeta Resumen PNG / Imagen Completa PNG)
+  const statusEl = container.querySelector("#export-status-msg");
+  const setStatus = (txt) => { if (statusEl) statusEl.textContent = txt; };
+
+  const btnPdf = container.querySelector("#btn-export-pdf");
+  if (btnPdf) {
+    btnPdf.addEventListener("click", () => {
+      exportExamPdf({ exam: currentExam, grading: currentGrading, dateIso: currentDateIso });
+    });
+  }
+
+  const btnCardPng = container.querySelector("#btn-export-card-png");
+  if (btnCardPng) {
+    btnCardPng.addEventListener("click", async () => {
+      try {
+        btnCardPng.disabled = true;
+        setStatus("Generando tarjeta PNG...");
+        await exportSummaryCardPng({ exam: currentExam, grading: currentGrading, dateIso: currentDateIso });
+        setStatus("✅ Tarjeta lista");
+      } catch (err) {
+        console.error(err);
+        setStatus("⚠️ Error al exportar tarjeta");
+      } finally {
+        btnCardPng.disabled = false;
+      }
+    });
+  }
+
+  const btnFullPng = container.querySelector("#btn-export-full-png");
+  if (btnFullPng) {
+    btnFullPng.addEventListener("click", async () => {
+      try {
+        btnFullPng.disabled = true;
+        setStatus("Capturando los 7 puntos...");
+        const root = container.querySelector("#exam-export-root");
+        await exportFullExamPng(root, { exam: currentExam, grading: currentGrading });
+        setStatus("✅ Imagen completa lista");
+      } catch (err) {
+        console.error(err);
+        setStatus("⚠️ Usá PDF Completo o Imagen Resumen en este navegador");
+      } finally {
+        btnFullPng.disabled = false;
+      }
+    });
   }
 
   container.querySelectorAll("[data-exam-step]").forEach((btn) => {
