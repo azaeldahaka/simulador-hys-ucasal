@@ -32,8 +32,8 @@ Además podés alternar arriba entre **`🎯 Modelo 2026`** y **`📚 U1–U7 Co
 ### 4. 🧮 Entrenador de Cuadros, Soluciones y `SVG 3F+N`
 - Práctica ilimitada tema por tema (`TE`, `Matriz P×G`, `Iluminación`, `Ruido`, `Tablero 3F+N`, `Incendio/Evac.`, `Ventilación/TGBH`) con generación infinita de valores nuevos y resolución paso a paso con fórmulas formateadas.
 
-### 5. 📡 Radar Normativo, Fórmulas y Tablas
-- Buscador instantáneo sobre **`22` fichas normativas** etiquetadas con **Radar de Examen (`🔴` / `🟡` / `⚪`)**, **`6` tarjetas de fórmulas** y **`4` tablas de examen** (`Dec. 1338/96`, `Matriz P×G`, `Potencial Extintor + IRAM 2183`, `Art. 66 + Res. 311/03`).
+### 5. 📖 Apuntes: Normas, Fórmulas y Tablas
+- Buscador instantáneo sobre **`22` fichas normativas** etiquetadas con **prioridad real de examen (`🔴` / `🟡` / `⚪`)**, **`6` tarjetas de fórmulas** y **`4` tablas de examen** (`Dec. 1338/96`, `Matriz P×G`, `Potencial Extintor + IRAM 2183`, `Art. 66 + Res. 311/03`).
 
 ---
 

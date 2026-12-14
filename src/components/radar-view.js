@@ -196,7 +196,7 @@ export function renderRadarView(container) {
     <section class="view-wrapper animate-fade-in">
       <div class="view-header">
         <div>
-          <h2 class="view-title">Radar Normativo, Fórmulas y Tablas</h2>
+          <h2 class="view-title">Apuntes: Normas, Fórmulas y Tablas</h2>
           <p class="view-lead">Todas las leyes, artículos, decretos y resoluciones filtrables por prioridad real de examen (🔴 Entra siempre · 🟡 Probable · ⚪ Reconocer).</p>
         </div>
       </div>
