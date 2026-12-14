@@ -4,7 +4,8 @@
 import { appState } from "../core/state.js";
 import { scrollPageTop } from "../core/dom.js";
 import { TF_QUESTIONS } from "../data/questions-tf.js";
-import { shuffleArray, renderCardMetaBadges, renderFilterHeader } from "./quiz-renderer.js";
+import { shuffleArray, renderCardMetaBadges } from "./quiz-renderer.js";
+import { renderEcommerceFilterBar, bindEcommerceFilterBar } from "./filter-sheet.js";
 
 let unitFilter = "ALL";
 let radarFilter = "ALL";
@@ -30,13 +31,16 @@ export function renderTfView(container) {
     <section class="view-wrapper animate-fade-in">
       <div class="view-header">
         <div>
-          <h2 class="view-title">Verdadero / Falso Capcioso (Nivel Final)</h2>
-          <p class="view-lead">Frases con trampas literales de finales UCASAL. Elegí rápido y revisá en el Radar Cazabobos qué palabra cambia el sentido.</p>
+          <h2 class="view-title">Verdadero / Falso Capcioso</h2>
+          <p class="view-lead">Afirmaciones nivel final con Radar Cazabobos.</p>
         </div>
-        <button class="btn btn-secondary" id="btn-tf-shuffle">🔀 Mezclar Mazo (${deck.length})</button>
       </div>
 
-      ${renderFilterHeader({ unitFilter, radarFilter })}
+      ${renderEcommerceFilterBar({
+        radarFilter,
+        unitFilter,
+        rightActionHtml: `<button type="button" class="ecom-action-btn" id="btn-tf-shuffle">🔀 Mezclar (${deck.length})</button>`
+      })}
 
       ${!item ? `
         <article class="quiz-card">
@@ -88,20 +92,16 @@ export function renderTfView(container) {
     </section>
   `;
 
-  container.querySelectorAll("[data-qradar]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      radarFilter = btn.dataset.qradar;
+  bindEcommerceFilterBar(container, {
+    radarFilter,
+    unitFilter,
+    countMatches: (r, u) => TF_QUESTIONS.filter((q) => (r === "ALL" || q.radar === r) && (u === "ALL" || q.unidad === u)).length,
+    onApply: ({ radarFilter: r, unitFilter: u }) => {
+      radarFilter = r;
+      unitFilter = u;
       rebuildDeck();
       renderTfView(container);
-    });
-  });
-
-  container.querySelectorAll("[data-qunit]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      unitFilter = btn.dataset.qunit;
-      rebuildDeck();
-      renderTfView(container);
-    });
+    }
   });
 
   const btnShuffle = container.querySelector("#btn-tf-shuffle");

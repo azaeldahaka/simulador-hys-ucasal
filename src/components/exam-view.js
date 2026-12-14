@@ -453,12 +453,17 @@ export function renderExamView(container) {
           <button class="btn btn-primary" id="btn-exam-retry-bottom">🔄 Generar Otro Final</button>
         </div>
       ` : `
-        <div class="filter-bar">
+        <div class="exam-step-rail" aria-label="Puntos del examen">
           ${currentExam.points.map((p, idx) => {
             const touched = hasUserTouchedPoint(p, currentAnswers[p.id]);
             return `
-              <button class="chip ${activePointIdx === idx ? "active" : ""}" data-exam-step="${idx}">
-                ${p.label}${touched ? " •" : ""}
+              <button
+                type="button"
+                class="step-rail-btn ${activePointIdx === idx ? "active" : ""} ${touched ? "is-touched" : ""}"
+                data-exam-step="${idx}"
+              >
+                <span>P${p.number}</span>
+                ${touched ? `<span class="step-dot" aria-hidden="true"></span>` : ""}
               </button>
             `;
           }).join("")}

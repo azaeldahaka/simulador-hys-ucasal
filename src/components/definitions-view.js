@@ -7,9 +7,9 @@ import { DEFINITION_QUESTIONS } from "../data/questions-definitions.js";
 import {
   shuffleArray,
   prepareShuffledDefinition,
-  renderCardMetaBadges,
-  renderFilterHeader
+  renderCardMetaBadges
 } from "./quiz-renderer.js";
+import { renderEcommerceFilterBar, bindEcommerceFilterBar } from "./filter-sheet.js";
 
 let unitFilter = "ALL";
 let radarFilter = "ALL";
@@ -36,13 +36,16 @@ export function renderDefinitionsView(container) {
     <section class="view-wrapper animate-fade-in">
       <div class="view-header">
         <div>
-          <h2 class="view-title">Definición Correcta, Leyes y Artículos</h2>
-          <p class="view-lead">Elegí la definición exacta entre 4 opciones muy parecidas (barajadas en cada ronda) para fijar verbos legales, decretos y fórmulas.</p>
+          <h2 class="view-title">Definiciones, Leyes y Artículos</h2>
+          <p class="view-lead">Elegí la definición exacta entre 4 opciones parecidas.</p>
         </div>
-        <button class="btn btn-secondary" id="btn-def-shuffle">🔀 Mezclar Mazo (${deck.length})</button>
       </div>
 
-      ${renderFilterHeader({ unitFilter, radarFilter })}
+      ${renderEcommerceFilterBar({
+        radarFilter,
+        unitFilter,
+        rightActionHtml: `<button type="button" class="ecom-action-btn" id="btn-def-shuffle">🔀 Mezclar (${deck.length})</button>`
+      })}
 
       ${!item ? `
         <article class="quiz-card">
@@ -95,20 +98,16 @@ export function renderDefinitionsView(container) {
     </section>
   `;
 
-  container.querySelectorAll("[data-qradar]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      radarFilter = btn.dataset.qradar;
+  bindEcommerceFilterBar(container, {
+    radarFilter,
+    unitFilter,
+    countMatches: (r, u) => DEFINITION_QUESTIONS.filter((q) => (r === "ALL" || q.radar === r) && (u === "ALL" || q.unidad === u)).length,
+    onApply: ({ radarFilter: r, unitFilter: u }) => {
+      radarFilter = r;
+      unitFilter = u;
       rebuildDeck();
       renderDefinitionsView(container);
-    });
-  });
-
-  container.querySelectorAll("[data-qunit]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      unitFilter = btn.dataset.qunit;
-      rebuildDeck();
-      renderDefinitionsView(container);
-    });
+    }
   });
 
   const btnShuffle = container.querySelector("#btn-def-shuffle");

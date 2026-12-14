@@ -3,14 +3,15 @@
  */
 import { appState } from "../core/state.js";
 import { LAWS_CATALOG, FORMULA_CARDS, RADAR_META } from "../data/laws-radar.js";
+import { renderEcommerceFilterBar, bindEcommerceFilterBar } from "./filter-sheet.js";
 
 let searchTerm = "";
 let activeUnit = "ALL";
 let activeSubTab = "laws"; // 'laws' | 'formulas' | 'tables'
 
-function matchesLaw(law, radarFilter) {
+function matchesLaw(law, radarFilter, unit = activeUnit) {
   if (radarFilter !== "ALL" && law.radar !== radarFilter) return false;
-  if (activeUnit !== "ALL" && !law.unidad.includes(activeUnit)) return false;
+  if (unit !== "ALL" && !law.unidad.includes(unit)) return false;
   if (!searchTerm.trim()) return true;
   const q = searchTerm.trim().toLowerCase();
   return [law.norma, law.articulo, law.titulo, law.resumen, law.trampa || "", law.examenes]
@@ -21,37 +22,23 @@ function matchesLaw(law, radarFilter) {
 
 function renderLawsSection(radarFilter) {
   const filtered = LAWS_CATALOG.filter((l) => matchesLaw(l, radarFilter));
-  const counts = {
-    ALL: LAWS_CATALOG.length,
-    red: LAWS_CATALOG.filter((l) => l.radar === "red").length,
-    yellow: LAWS_CATALOG.filter((l) => l.radar === "yellow").length,
-    white: LAWS_CATALOG.filter((l) => l.radar === "white").length
-  };
 
   return `
-    <div class="radar-toolbar">
+    <div class="ecom-search-row">
       <input
         id="radar-search-input"
         class="search-input"
         type="search"
-        placeholder="Buscar ley, artículo o tema (ej: 19.587, Art. 3, RAR, 84/12, IRAM)..."
+        placeholder="Buscar ley, art. o tema (ej: 19.587, RAR, 84/12)..."
         value="${searchTerm.replace(/"/g, "&quot;")}"
       />
-      <div class="filter-bar" style="margin-bottom:0">
-        <button class="chip ${radarFilter === "ALL" ? "active" : ""}" data-radar="ALL">Todas (${counts.ALL})</button>
-        <button class="chip ${radarFilter === "red" ? "active" : ""}" data-radar="red">🔴 Fijas (${counts.red})</button>
-        <button class="chip ${radarFilter === "yellow" ? "active" : ""}" data-radar="yellow">🟡 Probables (${counts.yellow})</button>
-        <button class="chip ${radarFilter === "white" ? "active" : ""}" data-radar="white">⚪ Reconocer (${counts.white})</button>
-      </div>
     </div>
 
-    <div class="filter-bar">
-      ${["ALL", "U1", "U2", "U3", "U4", "U5", "U6", "U7"].map((u) => `
-        <button class="chip ${activeUnit === u ? "active" : ""}" data-unit="${u}">
-          ${u === "ALL" ? "Todas las Unidades" : u}
-        </button>
-      `).join("")}
-    </div>
+    ${renderEcommerceFilterBar({
+      radarFilter,
+      unitFilter: activeUnit,
+      rightActionHtml: `<span class="ecom-count-label">${filtered.length} norma${filtered.length === 1 ? "" : "s"}</span>`
+    })}
 
     ${filtered.length === 0 ? `
       <div class="quiz-card">
@@ -197,14 +184,14 @@ export function renderRadarView(container) {
       <div class="view-header">
         <div>
           <h2 class="view-title">Apuntes: Normas, Fórmulas y Tablas</h2>
-          <p class="view-lead">Todas las leyes, artículos, decretos y resoluciones filtrables por prioridad real de examen (🔴 Entra siempre · 🟡 Probable · ⚪ Reconocer).</p>
+          <p class="view-lead">Consultá leyes, ecuaciones y tablas de examen sin perder espacio.</p>
         </div>
       </div>
 
-      <div class="filter-bar">
-        <button class="chip ${activeSubTab === "laws" ? "active" : ""}" data-subtab="laws">⚖️ Leyes y Artículos</button>
-        <button class="chip ${activeSubTab === "formulas" ? "active" : ""}" data-subtab="formulas">📐 Fórmulas Escritas</button>
-        <button class="chip ${activeSubTab === "tables" ? "active" : ""}" data-subtab="tables">📊 Tablas de Examen</button>
+      <div class="segmented-control" role="tablist">
+        <button type="button" class="seg-btn ${activeSubTab === "laws" ? "active" : ""}" data-subtab="laws">⚖️ Leyes</button>
+        <button type="button" class="seg-btn ${activeSubTab === "formulas" ? "active" : ""}" data-subtab="formulas">📐 Fórmulas</button>
+        <button type="button" class="seg-btn ${activeSubTab === "tables" ? "active" : ""}" data-subtab="tables">📊 Tablas</button>
       </div>
 
       <div id="radar-subcontent">
@@ -236,16 +223,17 @@ export function renderRadarView(container) {
     });
   }
 
-  container.querySelectorAll("[data-radar]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      appState.updateSettings({ radarFilter: btn.dataset.radar });
-    });
-  });
-
-  container.querySelectorAll("[data-unit]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeUnit = btn.dataset.unit;
-      renderRadarView(container);
-    });
+  bindEcommerceFilterBar(container, {
+    radarFilter,
+    unitFilter: activeUnit,
+    countMatches: (r, u) => LAWS_CATALOG.filter((l) => matchesLaw(l, r, u)).length,
+    onApply: ({ radarFilter: r, unitFilter: u }) => {
+      activeUnit = u;
+      if (r !== radarFilter) {
+        appState.updateSettings({ radarFilter: r });
+      } else {
+        renderRadarView(container);
+      }
+    }
   });
 }

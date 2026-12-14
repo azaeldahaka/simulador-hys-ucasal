@@ -41,17 +41,16 @@ export function renderDrillsView(container) {
     <section class="view-wrapper animate-fade-in">
       <div class="view-header">
         <div>
-          <h2 class="view-title">Entrenador de Cuadros, Soluciones y Esquemas</h2>
-          <p class="view-lead">Cada clic en <strong>Nuevo ejercicio</strong> genera datos nuevos. Practicá cuadros numéricos, jerarquía de soluciones y tableros 3F+N.</p>
+          <h2 class="view-title">Entrenador de Cuadros y Esquemas</h2>
+          <p class="view-lead">Elegí el tema práctico, completá los valores y corregite paso a paso.</p>
         </div>
       </div>
 
-      <div class="filter-bar">
-        ${TOPICS.map((t) => `
-          <button class="chip ${activeTopic === t.id ? "active" : ""}" data-topic="${t.id}">
-            ${t.label}
-          </button>
-        `).join("")}
+      <div class="ecom-toolbar">
+        <select id="select-drill-topic" class="select-input" aria-label="Elegir tema de práctica" style="min-height:42px;font-size:14px">
+          ${TOPICS.map((t) => `<option value="${t.id}" ${activeTopic === t.id ? "selected" : ""}>${t.label}</option>`).join("")}
+        </select>
+        <button type="button" class="btn btn-secondary btn-compact" id="btn-next-drill-top">🔄 Nuevo</button>
       </div>
 
       <div id="drill-card-slot">
@@ -69,15 +68,28 @@ export function renderDrillsView(container) {
     </section>
   `;
 
-  container.querySelectorAll("[data-topic]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeTopic = btn.dataset.topic;
+  const selTopic = container.querySelector("#select-drill-topic");
+  if (selTopic) {
+    selTopic.addEventListener("change", (e) => {
+      activeTopic = e.target.value;
       currentProblem = GENERATOR_BY_TOPIC[activeTopic]();
       currentAnswer = createEmptyAnswerState();
       currentEval = null;
       renderDrillsView(container);
+      scrollPageTop();
     });
-  });
+  }
+
+  const btnNextTop = container.querySelector("#btn-next-drill-top");
+  if (btnNextTop) {
+    btnNextTop.addEventListener("click", () => {
+      currentProblem = GENERATOR_BY_TOPIC[activeTopic]();
+      currentAnswer = createEmptyAnswerState();
+      currentEval = null;
+      renderDrillsView(container);
+      scrollPageTop();
+    });
+  }
 
   const slot = container.querySelector("#drill-card-slot");
   if (slot && !currentEval) {

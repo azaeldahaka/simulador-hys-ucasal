@@ -37,21 +37,3 @@ export function renderCardMetaBadges(item) {
     </div>
   `;
 }
-
-export function renderFilterHeader({ unitFilter, radarFilter, units = ["ALL", "U1", "U2", "U3", "U4", "U5", "U6", "U7"] }) {
-  return `
-    <div class="filter-bar" style="margin-bottom:8px">
-      <button class="chip ${radarFilter === "ALL" ? "active" : ""}" data-qradar="ALL">Todo el Radar</button>
-      <button class="chip ${radarFilter === "red" ? "active" : ""}" data-qradar="red">🔴 Fijas</button>
-      <button class="chip ${radarFilter === "yellow" ? "active" : ""}" data-qradar="yellow">🟡 Probables</button>
-      <button class="chip ${radarFilter === "white" ? "active" : ""}" data-qradar="white">⚪ Reconocer</button>
-    </div>
-    <div class="filter-bar">
-      ${units.map((u) => `
-        <button class="chip ${unitFilter === u ? "active" : ""}" data-qunit="${u}">
-          ${u === "ALL" ? "Todas las Unidades" : u}
-        </button>
-      `).join("")}
-    </div>
-  `;
-}

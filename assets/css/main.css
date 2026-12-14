@@ -3,15 +3,15 @@
  * Materiales translúcidos, tracking óptico, curvas ease-out y tipografía matemática offline.
  */
 :root {
-  --bg: #090d16;
+  --bg: #070a11;
   --bg-gradient:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 65%),
-    radial-gradient(ellipse 60% 35% at 85% 5%, rgba(56, 189, 248, 0.06), transparent 60%),
-    #090d16;
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.10), transparent 65%),
+    radial-gradient(ellipse 60% 35% at 85% 5%, rgba(56, 189, 248, 0.05), transparent 60%),
+    #070a11;
 
-  --surface: #121826;
-  --surface-2: #192234;
-  --surface-3: #232e44;
+  --surface: #121a29;
+  --surface-2: #192336;
+  --surface-3: #222f47;
 
   --glass: rgba(14, 19, 31, 0.74);
   --glass-heavy: rgba(12, 17, 28, 0.86);

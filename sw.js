@@ -3,7 +3,7 @@
  * Estrategia Network-First para código (.html, .js, .css) y Cache-First para iconos.
  */
 
-const CACHE_NAME = "hys-simulador-v1.8.0";
+const CACHE_NAME = "hys-simulador-v1.9.0";
 
 const ASSETS_TO_CACHE = [
   "./",
@@ -33,6 +33,7 @@ const ASSETS_TO_CACHE = [
   "./src/data/questions-definitions.js",
   "./src/data/exam-builder.js",
   "./src/components/navbar.js",
+  "./src/components/filter-sheet.js",
   "./src/components/radar-view.js",
   "./src/components/svg-3fn.js",
   "./src/components/drill-renderer.js",
