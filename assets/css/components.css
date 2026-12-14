@@ -66,6 +66,12 @@
   text-overflow: ellipsis;
 }
 
+@media (max-width: 420px) {
+  .brand-subtitle {
+    display: none;
+  }
+}
+
 /* Desktop Segmented Tabs */
 .desktop-nav-tabs {
   display: none;
@@ -239,9 +245,12 @@
 }
 
 .nav-label {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .nav-item.active {
@@ -267,6 +276,7 @@
   margin: 0 auto;
   padding: 16px;
   width: 100%;
+  min-width: 0;
 }
 
 .quiz-card {
@@ -276,6 +286,8 @@
   border-radius: 16px;
   padding: 20px 18px;
   margin-bottom: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (min-width: 768px) {
@@ -300,6 +312,8 @@
   border: none;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .badge-unit {
@@ -475,10 +489,13 @@
   margin-top: 6px;
 }
 
-/* Tables (solo divisores horizontales finos, sin recuadro cerrado) */
+/* Tables (solo divisores horizontales finos, sin recuadro cerrado ni overflow de card) */
 .table-wrap {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: none;
   border-top: 1px solid var(--hairline);
   margin-top: 12px;
@@ -493,7 +510,7 @@
 
 .data-table th,
 .data-table td {
-  padding: 10px 12px;
+  padding: 9px 10px;
   border-bottom: 1px solid var(--hairline);
   text-align: left;
   vertical-align: top;
@@ -503,7 +520,17 @@
   background: rgba(255, 255, 255, 0.04);
   color: var(--accent-light);
   font-weight: 700;
-  white-space: nowrap;
+  white-space: normal;
+}
+
+@media (min-width: 640px) {
+  .data-table th,
+  .data-table td {
+    padding: 10px 12px;
+  }
+  .data-table th {
+    white-space: nowrap;
+  }
 }
 
 .data-table tr:last-child td {

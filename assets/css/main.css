@@ -87,6 +87,11 @@ body {
   letter-spacing: 0;
 }
 
+#app-content {
+  width: 100%;
+  min-width: 0;
+}
+
 button,
 [role="button"],
 .chip,
@@ -149,7 +154,8 @@ select {
   font-family: var(--font-math);
   font-size: 1.04em;
   color: #e2e8f0;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mvar {
@@ -163,6 +169,7 @@ select {
   vertical-align: middle;
   margin: 0 3px;
   line-height: 1.15;
+  white-space: nowrap;
 }
 
 .mnum {

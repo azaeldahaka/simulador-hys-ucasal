@@ -2,6 +2,7 @@
  * Vista: Machete & Radar Normativo (Leyes, Artículos, Fórmulas y Tablas de Examen).
  */
 import { appState } from "../core/state.js";
+import { escapeHtml } from "../core/dom.js";
 import { LAWS_CATALOG, FORMULA_CARDS, RADAR_META } from "../data/laws-radar.js";
 import { renderEcommerceFilterBar, bindEcommerceFilterBar } from "./filter-sheet.js";
 
@@ -42,7 +43,7 @@ function renderLawsSection(radarFilter) {
 
     ${filtered.length === 0 ? `
       <div class="quiz-card">
-        <p class="view-lead">No hay normas que coincidan con "${searchTerm}" en ese filtro.</p>
+        <p class="view-lead">No hay normas que coincidan con "${escapeHtml(searchTerm)}" en ese filtro.</p>
       </div>
     ` : `
       <div class="radar-grid">

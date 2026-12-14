@@ -329,8 +329,18 @@ function renderAllGradedPoints() {
 }
 
 function renderHistoryList(history) {
-  if (!history || history.length === 0) return "";
-  const hasLegacy = history.some((h) => !h.snapshot || !h.snapshot.exam || !h.snapshot.grading);
+  const list = history || [];
+  if (list.length === 0) {
+    return `
+      <article class="quiz-card saved-history-card" style="margin-top:24px">
+        <h3 class="law-title">Últimos Simulacros Guardados</h3>
+        <p class="view-lead" style="margin-top:6px">
+          Todavía no hay simulacros guardados en esta dirección o navegador. Apenas finalices un modelo, aparecerá acá para volver a abrirlo completo o compartirlo.
+        </p>
+      </article>
+    `;
+  }
+  const hasLegacy = list.some((h) => !h.snapshot || !h.snapshot.exam || !h.snapshot.grading);
 
   return `
     <article class="quiz-card saved-history-card" style="margin-top:24px">

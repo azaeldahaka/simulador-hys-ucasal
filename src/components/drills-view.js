@@ -47,7 +47,7 @@ export function renderDrillsView(container) {
       </div>
 
       <div class="ecom-toolbar">
-        <select id="select-drill-topic" class="select-input" aria-label="Elegir tema de práctica" style="min-height:42px;font-size:14px">
+        <select id="select-drill-topic" class="select-input" aria-label="Elegir tema de práctica" style="min-height:42px;font-size:14px;flex:1;min-width:0">
           ${TOPICS.map((t) => `<option value="${t.id}" ${activeTopic === t.id ? "selected" : ""}>${t.label}</option>`).join("")}
         </select>
         <button type="button" class="btn btn-secondary btn-compact" id="btn-next-drill-top">🔄 Nuevo</button>
