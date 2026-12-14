@@ -3,7 +3,7 @@
  * Estrategia Network-First para código (.html, .js, .css) y Cache-First para iconos.
  */
 
-const CACHE_NAME = "hys-simulador-v1.5.0";
+const CACHE_NAME = "hys-simulador-v1.6.0";
 
 const ASSETS_TO_CACHE = [
   "./",
@@ -65,6 +65,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (event.request.cache === "only-if-cached" && event.request.mode !== "same-origin") return;
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
@@ -79,7 +80,7 @@ self.addEventListener("fetch", (event) => {
 
   if (isCodeOrHtml) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: "no-cache" })
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const clone = networkResponse.clone();

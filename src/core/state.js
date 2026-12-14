@@ -43,6 +43,14 @@ class AppState {
     this.notify("stats-change", this.stats);
   }
 
+  pruneLegacyExams() {
+    this.stats.examHistory = (this.stats.examHistory || []).filter(
+      (h) => Boolean(h.snapshot && h.snapshot.exam && h.snapshot.grading)
+    );
+    storage.saveStats(this.stats);
+    this.notify("stats-change", this.stats);
+  }
+
   resetAllStats() {
     this.stats = storage.resetStats();
     this.notify("stats-change", this.stats);

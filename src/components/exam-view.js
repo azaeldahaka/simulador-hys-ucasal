@@ -306,41 +306,61 @@ function renderAllGradedPoints() {
     .join("");
 }
 
-function renderHistoryTable(history) {
+function renderHistoryList(history) {
   if (!history || history.length === 0) return "";
+  const hasLegacy = history.some((h) => !h.snapshot || !h.snapshot.exam || !h.snapshot.grading);
+
   return `
     <article class="quiz-card saved-history-card" style="margin-top:24px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <h3 class="law-title">Últimos Simulacros Guardados</h3>
-        <span style="font-size:12px;color:var(--text-muted)">Tocá cualquier fila para volver a ver el modelo rendido</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <h3 class="law-title">Últimos Simulacros Guardados</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin-top:2px">Tocá cualquier modelo guardado para abrirlo completo con sus 7 puntos</p>
+        </div>
+        ${hasLegacy ? `<button type="button" class="btn btn-secondary" style="min-height:34px;padding:6px 12px;font-size:12px" id="btn-prune-legacy">Limpiar antiguos</button>` : ""}
       </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Fecha</th><th>Modalidad</th><th>Nota</th><th>Estado</th><th>Acción</th></tr></thead>
-          <tbody>
-            ${history.slice(0, 10).map((h, idx) => {
-              const hasSnap = Boolean(h.snapshot && h.snapshot.exam && h.snapshot.grading);
-              const entryKey = h.id || h.dateIso;
-              const isViewing = currentGrading && viewingSavedId === entryKey;
-              return `
-                <tr class="${hasSnap ? "history-row-clickable" : ""} ${isViewing ? "is-active-history" : ""}" ${hasSnap ? `data-open-saved-idx="${idx}"` : ""}>
-                  <td>${new Date(h.dateIso).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
-                  <td>${h.scope === "FULL_U1_U7" ? "U1–U7 Completo" : "Modelo 2026"}</td>
-                  <td><strong>${h.score} / 100</strong></td>
-                  <td>${h.passed ? "✅ Aprobado" : "❌ Desaprobado"}</td>
-                  <td>
-                    ${hasSnap
-                      ? `<button class="btn btn-secondary" style="min-height:34px;padding:5px 12px;font-size:12px" data-open-saved-btn="${idx}">
-                          ${isViewing ? "📂 Abierto" : "👁️ Ver modelo"}
-                        </button>`
-                      : `<span style="font-size:11.5px;color:var(--text-muted)">Solo puntaje (v1.4)</span>`
-                    }
-                  </td>
-                </tr>
-              `;
-            }).join("")}
-          </tbody>
-        </table>
+
+      <div class="saved-history-list">
+        ${history.slice(0, 10).map((h, idx) => {
+          const hasSnap = Boolean(h.snapshot && h.snapshot.exam && h.snapshot.grading);
+          const entryKey = h.id || h.dateIso;
+          const isViewing = currentGrading && viewingSavedId === entryKey;
+          const dateTxt = new Date(h.dateIso).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+          const scopeTxt = h.scope === "FULL_U1_U7" ? "Programa U1–U7" : "Modelo 2026";
+          const statusTxt = h.passed ? "Aprobado" : "Desaprobado";
+          const badgeCls = h.passed ? "badge-norma" : "badge-red";
+
+          if (!hasSnap) {
+            return `
+              <div class="saved-history-row is-legacy">
+                <div class="saved-history-meta">
+                  <strong>${dateTxt} · ${scopeTxt}</strong>
+                  <span>Solo nota guardada (versión anterior)</span>
+                </div>
+                <div class="saved-history-right">
+                  <span class="badge ${badgeCls}">${h.score}/100 · ${statusTxt}</span>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <button
+              type="button"
+              class="saved-history-row is-clickable ${isViewing ? "is-active-history" : ""}"
+              data-open-saved-idx="${idx}"
+            >
+              <div class="saved-history-meta">
+                <strong>${dateTxt} · ${scopeTxt}</strong>
+                <span>${isViewing ? "Abierto actualmente" : "Tocar para revisar P1–P7"}</span>
+              </div>
+              <div class="saved-history-right">
+                <span class="badge ${badgeCls}">${h.score}/100 · ${statusTxt}</span>
+                <span class="saved-history-chevron" aria-hidden="true">›</span>
+              </div>
+            </button>
+          `;
+        }).join("")}
       </div>
     </article>
   `;
@@ -430,7 +450,7 @@ export function renderExamView(container) {
         </div>
       `}
 
-      ${renderHistoryTable(history)}
+      ${renderHistoryList(history)}
     </section>
   `;
 
@@ -440,22 +460,21 @@ export function renderExamView(container) {
     else if (pt.kind === "compound_legal" || pt.kind === "compound_fire_tf") bindProblemInputs(host, ans.problem);
   }
 
-  // Reabrir simulacros guardados (clic en fila o botón)
-  container.querySelectorAll("[data-open-saved-idx]").forEach((row) => {
-    row.addEventListener("click", (e) => {
-      if (e.target.closest("button")) return;
-      const idx = Number(row.dataset.openSavedIdx);
+  // Reabrir simulacros guardados (toda la fila es un <button> nativo)
+  container.querySelectorAll("[data-open-saved-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.openSavedIdx);
       openSavedExam(history[idx], container);
     });
   });
 
-  container.querySelectorAll("[data-open-saved-btn]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const idx = Number(btn.dataset.openSavedBtn);
-      openSavedExam(history[idx], container);
+  const btnPrune = container.querySelector("#btn-prune-legacy");
+  if (btnPrune) {
+    btnPrune.addEventListener("click", () => {
+      appState.pruneLegacyExams();
+      renderExamView(container);
     });
-  });
+  }
 
   // Botones de Exportación (PDF / Tarjeta Resumen PNG / Imagen Completa PNG)
   const statusEl = container.querySelector("#export-status-msg");
